@@ -95,7 +95,7 @@
     var aj = Object.assign({ rumbo: 0, escala: 1, dx: 0, dy: 0, giro: 0, espejo: false }, CFG.escenas[e.id] || {});
     var vista = new Marzipano.RectilinearView({ yaw: 0, pitch: 0.45, fov: 100 * Math.PI / 180 }, limitador);
     var esc = viewer.createScene({
-      source: Marzipano.ImageUrlSource.fromString('tiles/' + e.id + '/{z}/{f}/{y}/{x}.jpg'),
+      source: Marzipano.ImageUrlSource.fromString('tiles/' + e.id + '/{z}/{f}/{y}/{x}.jpg?v=2'),
       geometry: geometria, view: vista, pinFirstLevel: true
     });
     var o = { id: e.id, nombre: e.nombre, dron: e, aj: aj, escena: esc, vista: vista, extras: [] };
@@ -172,7 +172,7 @@
     var textos = [];
     var svg = el('svg', { width: B.w * K, height: B.h * K, viewBox: B.x + ' ' + B.y + ' ' + B.w + ' ' + B.h, 'text-rendering': 'geometricPrecision' });
     var g0 = el('g', { class: 'capa-plano' }, svg);
-    el('image', { href: 'img/plano_base.webp', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
+    el('image', { href: 'img/plano_base.webp?v=2', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
     var gl = el('g', { class: 'capa-lotes' }, g0), gt = el('g', { class: 'capa-textos' }, g0);
     LOTES.forEach(function (L) {
       el('polygon', { points: puntos(L.p), class: 'lote st-' + estadoDe(L.id), 'data-id': L.id }, gl);
