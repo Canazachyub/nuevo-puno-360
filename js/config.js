@@ -10,7 +10,7 @@ window.NP_CONFIG = {
   // URL de la App web de Apps Script (ver appscript/INSTALAR-APPSCRIPT.md).
   // Con la URL puesta, estados, precios, fotos y el WhatsApp salen de la hoja de Google en vivo.
   // Vacío = usa lo que está escrito en este archivo. Para probar en local: index.html?api=http://localhost:8361
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbyHvnMwj1FkK6VVL5CaveDeOQh58pw8RivU3ea387KQQ0_vl5hRPaXA2Rha5ZwqUjofAw/exec',
 
   // Tarjetas que rotan arriba. Solo datos comprobables (áreas oficiales del DWG: 183 lotes de 150 m², 143 de 200 m², 13 de 300 m²;
   // los volantes dicen 150/200/300 m²: confirmar con gerencia antes de cambiarlo).
