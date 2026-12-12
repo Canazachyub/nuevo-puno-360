@@ -29,7 +29,7 @@ window.NP_VIAS = [
 // rumbo = grados desde el norte vistos desde el residencial; elev = inclinación (rad) bajo el horizonte vista desde la toma central.
 // Se midieron sobre la toma central (dron 06/11/2026). tallo = alto del palito (px) para que no se tapen.
 window.NP_REFERENCIAS = [
-  { nombre: 'Alto Puno',           rumbo: 21.44, elev: 0.0208, tallo: 70 },
+  { nombre: 'Alto Puno',           rumbo: 26.86, elev: 0.0172, tallo: 70 },
   { nombre: 'Mirador de Ventilla', rumbo: 30.16, elev: 0.0225, tallo: 118 },
-  { nombre: 'Barrio Mañazo',       rumbo: 35.20, elev: 0.0087, tallo: 70 }
+  { nombre: 'Barrio Mañazo',       rumbo: 33.98, elev: 0.0190, tallo: 70 }
 ];
