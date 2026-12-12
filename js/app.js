@@ -306,14 +306,29 @@
     var svg = '<svg class="croquis" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<polygon points="' + P.map(function (q) { return q.join(','); }).join(' ') + '" fill="' + COLORES[estadoDe(L.id)] +
       '" fill-opacity=".92" stroke="#1d1d1f" stroke-width="2" stroke-linejoin="round"/>';
+    var cotas = [];
     for (var j = 0; j < n; j++) {
       var u = P[j], v = P[(j + 1) % n], mx = (u[0] + v[0]) / 2, my = (u[1] + v[1]) / 2;
       // normal hacia afuera del lado; la distancia depende del tamaño del texto (no se pisa con el lote)
       var ex = v[0] - u[0], ey = v[1] - u[1], el_ = Math.hypot(ex, ey) || 1, nx = ey / el_, ny = -ex / el_;
       if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
       var t = L.l[j].toFixed(2) + ' m', mw = t.length * 3.3, gap = 7 + Math.abs(nx) * mw + Math.abs(ny) * 6;
-      svg += '<text class="cota" x="' + (mx + nx * gap) + '" y="' + (my + ny * gap) + '">' + t + '</text>';
+      cotas.push({ x: mx + nx * gap, y: my + ny * gap, w: t.length * 6.4 + 4, h: 13, t: t });
     }
+    // separar etiquetas que se tocan (lados cortos vecinos, chaflanes)
+    for (var it = 0; it < 30; it++) {
+      var movio = false;
+      for (var i1 = 0; i1 < cotas.length; i1++) for (var i2 = i1 + 1; i2 < cotas.length; i2++) {
+        var A = cotas[i1], C = cotas[i2], ox = (A.w + C.w) / 2 - Math.abs(A.x - C.x), oy = (A.h + C.h) / 2 - Math.abs(A.y - C.y);
+        if (ox <= 0 || oy <= 0) continue;
+        movio = true;
+        if (ox < oy) { var sx = (A.x <= C.x ? -1 : 1) * (ox / 2 + .5); A.x += sx; C.x -= sx; }
+        else { var sy = (A.y <= C.y ? -1 : 1) * (oy / 2 + .5); A.y += sy; C.y -= sy; }
+      }
+      cotas.forEach(function (c) { c.x = Math.max(c.w / 2 + 2, Math.min(W - c.w / 2 - 2, c.x)); c.y = Math.max(8, Math.min(H - 8, c.y)); });
+      if (!movio) break;
+    }
+    cotas.forEach(function (c) { svg += '<text class="cota" x="' + c.x + '" y="' + c.y + '">' + c.t + '</text>'; });
     // área: se achica para entrar en el lote; si es angosto y alto, va en vertical
     var bx = Math.max.apply(0, P.map(function (q) { return q[0]; })) - Math.min.apply(0, P.map(function (q) { return q[0]; }));
     var by = Math.max.apply(0, P.map(function (q) { return q[1]; })) - Math.min.apply(0, P.map(function (q) { return q[1]; }));
