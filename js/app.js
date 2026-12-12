@@ -205,18 +205,53 @@
       var h = o.escena.hotspotContainer().createHotspot(w, { yaw: 0, pitch: 0 });
       o.extras.push({ ubicar: function () { var m = mirarA(o, p.x, p.y); h.setPosition({ yaw: m.yaw, pitch: m.pitch }); } });
     });
-    // lugares lejanos del horizonte (Alto Puno, mirador…): pin rojo en gota sobre un palito que baja al punto exacto
+    // lugares lejanos del horizonte (Alto Puno, mirador…): tarjeta + pin rojo sobre un palito que baja al punto exacto.
+    // Si las tarjetas no entran lado a lado se abren en abanico y el palito va en diagonal.
+    var ICONOS_REF = {
+      ciudad: '<path d="M3 21V10l5-3v14M8 21V4l7 3v14M15 21v-9l6 2v7M2 21h20M11 9v1M11 13v1M11 17v1M18 15v1"/>',
+      mirador: '<path d="M12 3v9M8.5 6.5h7M2 21c3-6 7-8.5 10-8.5S19 15 22 21Z"/>',
+      barrio: '<path d="M2 21h20M4 21v-8l5-4 5 4v8M14 21v-6l3.5-3 3.5 3v6M8 21v-4h2v4"/>'
+    };
+    var refs = [];
     (window.NP_REFERENCIAS || []).forEach(function (R) {
-      var w = document.createElement('div'); w.className = 'ref-ancla'; w.style.setProperty('--tallo', (R.tallo || 70) + 'px');
-      w.innerHTML = '<button class="ref" type="button"><svg class="ref-gota" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg>' +
-        '<span><b>' + R.nombre + '</b><small>Se ve desde aquí</small></span></button><i class="ref-palo"></i><i class="ref-punto"></i>';
+      var w = document.createElement('div'); w.className = 'ref-ancla';
+      w.innerHTML = '<i class="ref-palo"></i><i class="ref-punto"></i>' +
+        '<button class="ref" type="button"><span class="ref-card"><i class="ref-ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS_REF[R.tipo] || ICONOS_REF.ciudad) + '</svg></i>' +
+        '<span class="ref-txt"><b>' + R.nombre + '</b><small>Se ve desde aquí</small></span></span>' +
+        '<svg class="ref-gota" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></button>';
       var h = o.escena.hotspotContainer().createHotspot(w, { yaw: 0, pitch: 0 });
       function dir() {   // dirección del lugar desde esta toma (lejano: mismo rumbo; la inclinación crece con la altura del dron)
         return { yaw: (R.rumbo - o.aj.giro - o.aj.rumbo) * Math.PI / 180, pitch: R.elev * (o.dron.altura * o.aj.escala) / 78.8 };
       }
       w.querySelector('.ref').onclick = function () { pausar(); var d = dir(); d.pitch += 0.02; d.fov = 22 * Math.PI / 180; o.escena.lookTo(d, { transitionDuration: 1100 }); };
-      o.extras.push({ ubicar: function () { h.setPosition(dir()); } });
+      refs.push({ w: w, dir: dir, palo: w.querySelector('.ref-palo'), btn: w.querySelector('.ref') });
+      o.extras.push({ ubicar: function () { h.setPosition(dir()); acomodarRefs(); } });
     });
+    function acomodarRefs() {   // reparte las tarjetas en horizontal para que no se pisen
+      if (!refs.length) return;
+      var TALLO = 92, GAP = 10, lista = [];
+      refs.forEach(function (r) {
+        var s = o.vista.coordinatesToScreen(r.dir());
+        if (s) lista.push({ r: r, x: s.x, y: s.y, c: s.x, w: (r.btn.offsetWidth || 170) });
+      });
+      lista.sort(function (a, b) { return a.x - b.x; });
+      for (var it = 0; it < 40; it++) {   // separar vecinos que se tocan, empujando a ambos por igual
+        var movio = false;
+        for (var i = 0; i < lista.length - 1; i++) {
+          var A = lista[i], B = lista[i + 1], min = (A.w + B.w) / 2 + GAP, d = B.c - A.c;
+          if (d < min) { var m = (min - d) / 2; A.c -= m; B.c += m; movio = true; }
+        }
+        if (!movio) break;
+      }
+      var minY = Math.min.apply(0, lista.map(function (L) { return L.y; }));
+      lista.forEach(function (L, i) {
+        var dx = L.c - L.x, alto = TALLO + (L.y - minY);   // todas las tarjetas a la misma altura en pantalla
+        L.r.btn.style.left = dx.toFixed(1) + 'px'; L.r.btn.style.bottom = alto + 'px';
+        var largo = Math.hypot(dx, alto), ang = Math.atan2(dx, alto) * 180 / Math.PI;
+        L.r.palo.style.height = largo.toFixed(1) + 'px'; L.r.palo.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
+      });
+    }
+    if (refs.length) o.vista.addEventListener('change', acomodarRefs);
     // nombre de la vía: cartel recostado sobre el terreno, anclado a la vía y girado según cómo se ve la vía en pantalla
     (window.NP_VIAS || []).forEach(function (V) {
       if (!V.ancla) return;
