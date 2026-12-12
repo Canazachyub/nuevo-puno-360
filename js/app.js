@@ -95,7 +95,7 @@
     var aj = Object.assign({ rumbo: 0, escala: 1, dx: 0, dy: 0, giro: 0, espejo: false }, CFG.escenas[e.id] || {});
     var vista = new Marzipano.RectilinearView({ yaw: 0, pitch: 0.45, fov: 100 * Math.PI / 180 }, limitador);
     var esc = viewer.createScene({
-      source: Marzipano.ImageUrlSource.fromString('tiles/' + e.id + '/{z}/{f}/{y}/{x}.jpg?v=2'),
+      source: Marzipano.ImageUrlSource.fromString('tiles/' + e.id + '/{z}/{f}/{y}/{x}.jpg?v=3'),
       geometry: geometria, view: vista, pinFirstLevel: true
     });
     var o = { id: e.id, nombre: e.nombre, dron: e, aj: aj, escena: esc, vista: vista, extras: [] };
