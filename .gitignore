@@ -1,0 +1,12 @@
+# Lista blanca: al repo público solo va la web del recorrido.
+# Nunca subir: hojas (xlsx), cad/, appscript/, herramientas/, datos/, fotos crudas.
+/*
+!/.gitignore
+!/index.html
+!/.nojekyll
+!/css/
+!/js/
+!/vendor/
+!/img/
+!/tiles/
+/img/ia/crudo/

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#8E0A0F">
+  <title>Residencial Nuevo Puno · Recorre tu lote en 360°</title>
+  <meta name="description" content="Recorre en 360° Residencial Nuevo Puno (Ventilla, Puno): mira cada lote desde el dron, sus medidas, fotos y disponibilidad, y sepáralo por WhatsApp.">
+  <meta property="og:title" content="Residencial Nuevo Puno · Recorre tu lote en 360°">
+  <meta property="og:description" content="Elige tu lote desde el aire: medidas, fotos y disponibilidad en tiempo real.">
+  <meta property="og:image" content="img/og.jpg">
+  <link rel="icon" href="img/isotipo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css?v=12">
+</head>
+<body>
+  <div id="pano"></div>
+
+  <!-- barra superior -->
+  <header id="barra">
+    <button id="btn-menu" class="icono" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <img class="logo-np" src="img/logo-nuevo-puno.png" alt="Residencial Nuevo Puno">
+    <span class="solo-equipo chip-equipo">● <span id="quien"></span></span>
+    <nav id="escenas" aria-label="Tomas 360"></nav>
+    <button id="btn-giro" class="icono" aria-label="Pausar o reanudar el giro" title="Giro automático">⏸</button>
+  </header>
+
+  <!-- tarjeta de beneficios (rota) -->
+  <aside id="beneficios" aria-live="off"></aside>
+
+  <!-- menú -->
+  <div id="menu" hidden>
+    <button data-accion="lista"><span>▦</span>Lista de lotes</button>
+    <button data-accion="album"><span>▣</span>Fotos del proyecto</button>
+    <button data-accion="plano"><span>◧</span>Mostrar / ocultar plano</button>
+    <button data-accion="cenital"><span>◉</span>Mirar hacia abajo</button>
+    <button data-accion="pantalla"><span>⛶</span>Pantalla completa</button>
+    <button data-accion="svg"><span>◈</span>Descargar plano (SVG)</button>
+    <button data-accion="ayuda"><span>?</span>Cómo usar el recorrido</button>
+    <hr>
+    <button data-accion="login" class="solo-publico"><span>🔒</span>Acceso equipo</button>
+    <button data-accion="salir" class="solo-equipo"><span>⎋</span>Cerrar sesión</button>
+    <label class="fila-opacidad">Opacidad del plano
+      <input id="opacidad" type="range" min="0.2" max="1" step="0.02">
+    </label>
+  </div>
+
+  <!-- promo + leyenda -->
+  <button id="promo" type="button"></button>
+  <aside id="leyenda" aria-label="Leyenda"></aside>
+
+  <!-- WhatsApp flotante -->
+  <a id="wa-flotante" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.2 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.4 9.9 10.2 5.2 16 5.2s10.6 4.7 10.6 10.5S21.8 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+  </a>
+
+  <!-- panel lateral (lote / manzana / lista / álbum) -->
+  <section id="panel" aria-live="polite" hidden>
+    <header class="panel-cab">
+      <div>
+        <p id="panel-sub" class="panel-sub"></p>
+        <h2 id="panel-titulo"></h2>
+      </div>
+      <button id="panel-cerrar" class="icono" aria-label="Cerrar">✕</button>
+    </header>
+    <div id="panel-cuerpo"></div>
+  </section>
+
+  <!-- bienvenida -->
+  <section id="bienvenida" hidden>
+    <div class="bv-caja">
+      <div class="bv-foto"><img src="img/ia/portal-foto.jpg" alt="Portal de ingreso de Residencial Nuevo Puno (proyección)"><span class="sello">Proyección</span></div>
+      <div class="bv-texto">
+        <img class="bv-lettering" src="img/ia/lettering-360.png" alt="Recorre tu lote en 360°">
+        <ol class="bv-pasos">
+          <li><img src="img/ia/ico-ubicacion.png" alt=""><span><b>Elige una vista</b> del dron arriba a la derecha</span></li>
+          <li><img src="img/ia/ico-medidas.png" alt=""><span><b>Toca un lote</b> para ver medidas, fotos y precio</span></li>
+          <li><img src="img/ia/ico-distancia.png" alt=""><span><b>Sepáralo</b> por WhatsApp en un minuto</span></li>
+        </ol>
+        <button class="bv-btn" data-empezar>Empezar recorrido</button>
+      </div>
+      <img class="bv-mascota" src="img/ia/mascota-dron.png" alt="">
+    </div>
+  </section>
+
+  <!-- login del equipo -->
+  <section id="login" hidden>
+    <form class="login-caja" autocomplete="on">
+      <img src="img/isotipo.png" alt="">
+      <h2>Acceso del equipo</h2>
+      <p>Para cambiar estados y subir fotos de los lotes.</p>
+      <label>Usuario<input name="usuario" autocomplete="username" required></label>
+      <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <p class="error" role="alert"></p>
+      <button type="submit">Ingresar</button>
+      <button type="button" class="enlace" data-cerrar>Cancelar</button>
+    </form>
+  </section>
+
+  <!-- visor de fotos -->
+  <section id="visor-foto" hidden>
+    <figure><img alt="Foto del lote"><figcaption></figcaption></figure>
+    <button data-v="prev" class="vf-nav vf-prev" aria-label="Anterior">‹</button>
+    <button data-v="next" class="vf-nav vf-next" aria-label="Siguiente">›</button>
+    <button data-v="cerrar" class="vf-cerrar" aria-label="Cerrar">✕</button>
+  </section>
+
+  <!-- modo ajuste (?ajustar=1) -->
+  <section id="ajuste" hidden>
+    <h3>Ajuste del plano · <span id="ajuste-escena"></span></h3>
+    <label>Rumbo <input data-k="rumbo" type="range" min="-180" max="180" step="0.1"><output></output></label>
+    <label>Escala <input data-k="escala" type="range" min="0.6" max="1.4" step="0.005"><output></output></label>
+    <label>Este ↔ <input data-k="dx" type="range" min="-80" max="80" step="0.5"><output></output></label>
+    <label>Norte ↕ <input data-k="dy" type="range" min="-80" max="80" step="0.5"><output></output></label>
+    <label>Giro <input data-k="giro" type="range" min="-15" max="15" step="0.1"><output></output></label>
+    <label class="chk"><input data-k="espejo" type="checkbox"> Espejo</label>
+    <button id="ajuste-copiar">Copiar configuración</button>
+    <p class="nota">Pega el texto en <b>js/config.js → escenas</b>.</p>
+  </section>
+
+  <div id="aviso" role="status"></div>
+
+  <script src="vendor/marzipano.js"></script>
+  <script src="js/datos-lotes.js?v=12"></script>
+  <script src="js/puntos.js?v=12"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+</body>
+</html>
