@@ -513,7 +513,7 @@
   // ═══════════ EQUIPO (login) ═══════════
   var modal = document.getElementById('login');
   function abrirLogin() {
-    if (!API) return aviso('Falta conectar la hoja: poner la URL de Apps Script en js/config.js → api');
+    if (!API) return aviso('El acceso del equipo estará disponible muy pronto');
     modal.hidden = false; modal.querySelector('input').focus();
   }
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.dataset.cerrar !== undefined) modal.hidden = true; });
