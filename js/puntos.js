@@ -34,3 +34,11 @@ window.NP_REFERENCIAS = [
   { nombre: 'Mirador de Ventilla', tipo: 'mirador', rumbo: 30.16, elev: 0.0225 },
   { nombre: 'Barrio Mañazo',       tipo: 'barrio',  rumbo: 33.98, elev: 0.0190 }
 ];
+
+// Tramo lejano de la Interoceánica visto desde la toma central (marcado por el cliente sobre la foto, 12/12/2026).
+// ancla = centro del texto, guia = dos puntos de la vía a los lados (yaw, pitch en radianes de la escena);
+// largo = ancho de la guía en pantalla dividido entre el tamaño de letra.
+window.NP_VIAS_VISTA = [
+  { escena: 'centro', lineas: ['Carretera Interoceánica', 'Autopista Puno – Moquegua'],
+    ancla: [-0.5709, 0.0523], guia: [[-0.8843, 0.0405], [-0.2387, 0.0676]], largo: 22 }
+];

@@ -300,3 +300,5 @@ body.con-panel #beneficios, body.con-panel #promo { display: none; }
 .ref:hover .ref-card { background: var(--rojo); }
 .ref:hover .ref-txt b, .ref:hover .ref-txt small { color: #fff; }
 @media (max-width: 700px) { .ref-txt small { display: none; } .ref-txt b { font-size: 11px; } .ref-ico { width: 24px; height: 24px; } .ref-ico svg { width: 14px; height: 14px; } }
+.via-lejos { transform-origin: 50% 100%; padding-bottom: 2px; }
+.plano-oculto .via-lejos { display: block; }

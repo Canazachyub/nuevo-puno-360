@@ -252,6 +252,21 @@
       });
     }
     if (refs.length) o.vista.addEventListener('change', acomodarRefs);
+    // vía lejana marcada sobre la foto (yaw/pitch de la escena): texto plano que sigue la línea de la vía en pantalla
+    (window.NP_VIAS_VISTA || []).forEach(function (V) {
+      if (V.escena !== o.id) return;
+      var c = document.createElement('div'); c.className = 'via-ancla';
+      c.innerHTML = '<div class="via-cartel via-lejos">' + V.lineas.map(function (t, j) { return '<span' + (j ? ' class="l2"' : '') + '>' + t + '</span>'; }).join('') + '</div>';
+      var cartel = c.firstChild, h = o.escena.hotspotContainer().createHotspot(c, { yaw: V.ancla[0], pitch: V.ancla[1] });
+      function girar() {
+        var a = o.vista.coordinatesToScreen({ yaw: V.guia[0][0], pitch: V.guia[0][1] }), b = o.vista.coordinatesToScreen({ yaw: V.guia[1][0], pitch: V.guia[1][1] });
+        if (!a || !b) return;
+        var g = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, ancho = Math.hypot(b.x - a.x, b.y - a.y);
+        cartel.style.fontSize = Math.max(10, Math.min(30, ancho / V.largo)).toFixed(1) + 'px';
+        cartel.style.transform = 'translate(-50%, -100%) rotate(' + g.toFixed(2) + 'deg)';
+      }
+      o.vista.addEventListener('change', girar); o.extras.push({ ubicar: girar });
+    });
     // nombre de la vía: cartel recostado sobre el terreno, anclado a la vía y girado según cómo se ve la vía en pantalla
     (window.NP_VIAS || []).forEach(function (V) {
       if (!V.ancla) return;
