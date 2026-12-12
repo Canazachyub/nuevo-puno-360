@@ -14,3 +14,13 @@ window.NP_PUNTOS = [
 // Portal de ingreso (imagen generada con Codex, es una propuesta: se muestra con la etiqueta "Proyección").
 // x / y = punto del suelo donde se para el portal; ancho y alto en metros.
 window.NP_PORTAL = { img: 'img/ia/portal.png', x: 359, y: -140, ancho: 32, alto: 16.4, etiqueta: 'Portal de ingreso · proyección' };
+
+// Vías con nombre pintado sobre el suelo (como en los planos de lotización en perspectiva).
+// puntos = trazo de la vía en el plano (x, y en metros; se calcularon marcando la vía en la toma del dron central).
+// Van de ESTE a OESTE para que el texto se lea derecho mirando desde el residencial hacia la carretera.
+window.NP_VIAS = [
+  { lineas: ['Carretera Interoceánica', 'Autopista Puno – Moquegua'], alto: 26,
+    // cartel: punto del suelo donde va el centro del texto, guía recta (ESTE→OESTE) para su giro, e inclinación (90 = pegado al suelo)
+    ancla: [345, -428], guia: [[700, -474], [-400, -466]], inclinacion: 62,
+    puntos: [[1650, -420], [1252, -478], [1071, -533], [826, -539], [587, -501], [450, -482], [326, -473], [186, -466], [62, -465], [-22, -465], [-91, -476], [-450, -520]] }
+];

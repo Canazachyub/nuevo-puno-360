@@ -157,6 +157,15 @@
     if (padre) padre.appendChild(n);
     return n;
   }
+  function curva(P) {   // trazo suave (Catmull-Rom) que pasa por todos los puntos
+    var d = 'M' + P[0][0] + ',' + P[0][1];
+    for (var i = 0; i < P.length - 1; i++) {
+      var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ',' + p2[1];
+    }
+    return d;
+  }
   function puntos(p) { return p.map(function (q) { return q[0].toFixed(2) + ',' + (-q[1]).toFixed(2); }).join(' '); }
 
     function crearPlanoSVG() {
@@ -180,6 +189,11 @@
       textos.push({ t: t, x: c[0], y: -c[1], ang: 0, lote: false });
     });
     g0.setAttribute('opacity', CFG.opacidadPlano);
+    // vías con nombre sobre el suelo (fuera del recuadro del plano: el SVG deja ver lo que sobresale)
+    (window.NP_VIAS || []).forEach(function (V, i) {
+      var gv = el('g', { class: 'via' }, svg), d = curva(V.puntos.map(function (q) { return [q[0], -q[1]]; }));
+      el('path', { d: d, class: 'via-linea' }, gv);
+    });
     svg._textos = textos;
     return svg;
   }
@@ -195,6 +209,22 @@
       if (p.tallo) w.style.setProperty('--tallo', p.tallo + 'px');
       var h = o.escena.hotspotContainer().createHotspot(w, { yaw: 0, pitch: 0 });
       o.extras.push({ ubicar: function () { var m = mirarA(o, p.x, p.y); h.setPosition({ yaw: m.yaw, pitch: m.pitch }); } });
+    });
+    // nombre de la vía: cartel recostado sobre el terreno, anclado a la vía y girado según cómo se ve la vía en pantalla
+    (window.NP_VIAS || []).forEach(function (V) {
+      if (!V.ancla) return;
+      var KV = 3, c = document.createElement('div'); c.className = 'via-ancla';
+      c.innerHTML = '<div class="via-cartel" style="font-size:' + (V.alto * KV) + 'px">' +
+        (V.lineas || [V.nombre]).map(function (t, j) { return '<span' + (j ? ' class="l2"' : '') + '>' + t + '</span>'; }).join('') + '</div>';
+      var hv = o.escena.hotspotContainer().createHotspot(c, { yaw: 0, pitch: 0 }, { perspective: { radius: 100 } });
+      o.extras.push({ ubicar: function () {
+        var m = mirarA(o, V.ancla[0], V.ancla[1]), g = V.guia || V.puntos;
+        var a = mirarA(o, g[0][0], g[0][1]), b = mirarA(o, g[g.length - 1][0], g[g.length - 1][1]);
+        var dyaw = Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)), giro = Math.atan2(b.pitch - a.pitch, dyaw * Math.cos(m.pitch)) * 180 / Math.PI;
+        if (dyaw < 0) giro += 180;   // que no quede de cabeza
+        hv.setPosition({ yaw: m.yaw, pitch: m.pitch });
+        hv.setPerspective({ radius: m.d3 * KV, extraTransforms: 'rotateZ(' + giro.toFixed(2) + 'deg) rotateX(' + (V.inclinacion || 60) + 'deg)' });
+      } });
     });
     if (PORTAL) {
       var KP = 24, w = PORTAL.ancho * KP, hgt = PORTAL.alto * KP;
