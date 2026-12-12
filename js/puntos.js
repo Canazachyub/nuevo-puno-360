@@ -24,3 +24,12 @@ window.NP_VIAS = [
     ancla: [215, -466], guia: [[275, -471], [155, -468]], inclinacion: 62,
     puntos: [[1650, -420], [1252, -478], [1071, -533], [826, -539], [587, -501], [450, -482], [326, -473], [186, -466], [62, -465], [-22, -465], [-91, -476], [-450, -520]] }
 ];
+
+// Lugares lejanos que se ven en el horizonte (hacia Puno). No están en el plano: se ubican por dirección.
+// rumbo = grados desde el norte vistos desde el residencial; elev = inclinación (rad) bajo el horizonte vista desde la toma central.
+// Se midieron sobre la toma central (dron 06/11/2026). tallo = alto del palito (px) para que no se tapen.
+window.NP_REFERENCIAS = [
+  { nombre: 'Alto Puno',           rumbo: 21.44, elev: 0.0208, tallo: 70 },
+  { nombre: 'Mirador de Ventilla', rumbo: 30.16, elev: 0.0225, tallo: 118 },
+  { nombre: 'Barrio Mañazo',       rumbo: 35.20, elev: 0.0087, tallo: 70 }
+];

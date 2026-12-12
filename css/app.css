@@ -276,3 +276,22 @@ body.con-panel #beneficios, body.con-panel #promo { display: none; }
 .via-cartel span { display: block; }
 .via-cartel .l2 { font-size: .72em; font-weight: 700; }
 .plano-oculto .via-ancla { display: none; }
+/* ── lugares lejanos del horizonte ── */
+.ref-ancla { width: 0; height: 0; }
+.ref-ancla .ref-punto { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--rojo); }
+.ref-ancla .ref-punto::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); animation: ref-pulso 2.2s ease-out infinite; }
+@keyframes ref-pulso { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+.ref-ancla .ref-palo { position: absolute; left: -1px; bottom: 2px; width: 2px; height: var(--tallo); background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.35)); }
+.ref { position: absolute; left: 0; bottom: var(--tallo); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 0; background: none; padding: 0; color: #fff; animation: ref-cae .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes ref-cae { from { transform: translate(-50%, -14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.ref-gota { width: 26px; height: 34px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); order: 2; margin-bottom: -2px; }
+.ref-gota path { fill: var(--rojo); stroke: #fff; stroke-width: 1.6; }
+.ref-gota circle { fill: #fff; }
+.ref span { order: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 12px 5px; border-radius: 10px; white-space: nowrap;
+  background: rgba(20,20,22,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); }
+.ref b { font: 800 13px/1.1 Montserrat, sans-serif; letter-spacing: .01em; }
+.ref small { font: 600 9.5px/1.2 Montserrat, sans-serif; color: #FFC72C; text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.ref:hover span { background: rgba(200,16,46,.9); }
+.ref:hover .ref-gota { transform: translateY(-3px); transition: transform .2s; }
+@media (max-width: 700px) { .ref b { font-size: 11px; } .ref small { display: none; } .ref-gota { width: 20px; height: 26px; } }

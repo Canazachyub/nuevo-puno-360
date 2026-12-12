@@ -205,6 +205,18 @@
       var h = o.escena.hotspotContainer().createHotspot(w, { yaw: 0, pitch: 0 });
       o.extras.push({ ubicar: function () { var m = mirarA(o, p.x, p.y); h.setPosition({ yaw: m.yaw, pitch: m.pitch }); } });
     });
+    // lugares lejanos del horizonte (Alto Puno, mirador…): pin rojo en gota sobre un palito que baja al punto exacto
+    (window.NP_REFERENCIAS || []).forEach(function (R) {
+      var w = document.createElement('div'); w.className = 'ref-ancla'; w.style.setProperty('--tallo', (R.tallo || 70) + 'px');
+      w.innerHTML = '<button class="ref" type="button"><svg class="ref-gota" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg>' +
+        '<span><b>' + R.nombre + '</b><small>Se ve desde aquí</small></span></button><i class="ref-palo"></i><i class="ref-punto"></i>';
+      var h = o.escena.hotspotContainer().createHotspot(w, { yaw: 0, pitch: 0 });
+      function dir() {   // dirección del lugar desde esta toma (lejano: mismo rumbo; la inclinación crece con la altura del dron)
+        return { yaw: (R.rumbo - o.aj.giro - o.aj.rumbo) * Math.PI / 180, pitch: R.elev * (o.dron.altura * o.aj.escala) / 78.8 };
+      }
+      w.querySelector('.ref').onclick = function () { pausar(); var d = dir(); d.pitch += 0.02; d.fov = 22 * Math.PI / 180; o.escena.lookTo(d, { transitionDuration: 1100 }); };
+      o.extras.push({ ubicar: function () { h.setPosition(dir()); } });
+    });
     // nombre de la vía: cartel recostado sobre el terreno, anclado a la vía y girado según cómo se ve la vía en pantalla
     (window.NP_VIAS || []).forEach(function (V) {
       if (!V.ancla) return;
