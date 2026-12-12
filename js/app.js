@@ -613,7 +613,6 @@
     if (a === 'plano') document.body.classList.toggle('plano-oculto');
     if (a === 'cenital') { pausar(); actual.escena.lookTo({ yaw: actual.vista.yaw(), pitch: 1.2, fov: 110 * Math.PI / 180 }, { transitionDuration: 900 }); }
     if (a === 'pantalla') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
-    if (a === 'svg') descargarSVG();
     if (a === 'ayuda') bienvenida.hidden = false;
     if (a === 'login') abrirLogin();
     if (a === 'salir') salir();
@@ -629,19 +628,6 @@
   function descargar(nombre, texto, tipo) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
     a.download = nombre; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  }
-  function descargarSVG() {
-    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + B.x + ' ' + B.y + ' ' + B.w + ' ' + B.h + '" width="' + B.w * 4 + '" height="' + B.h * 4 + '">' +
-      '<style>text{font-family:Montserrat,Arial;text-anchor:middle;dominant-baseline:central}</style><rect x="' + B.x + '" y="' + B.y + '" width="' + B.w + '" height="' + B.h + '" fill="#fff"/>';
-    LOTES.forEach(function (L) {
-      s += '<polygon points="' + puntos(L.p) + '" fill="' + COLORES[estadoDe(L.id)] + '" stroke="#fff" stroke-width=".4"/>' +
-        '<text x="' + L.cx + '" y="' + (-L.cy) + '" font-size="3" font-weight="700" fill="#fff">' + L.n + '</text>';
-    });
-    Object.keys(PLANO.manzanas).forEach(function (mz) {
-      var c = PLANO.manzanas[mz].c;
-      s += '<circle cx="' + c[0] + '" cy="' + (-c[1]) + '" r="5.6" fill="#8E0A0F"/><text x="' + c[0] + '" y="' + (-c[1]) + '" font-size="5" font-weight="900" fill="#fff">' + mz + '</text>';
-    });
-    descargar('plano-nuevo-puno-estados.svg', s + '</svg>', 'image/svg+xml');
   }
 
   // ── bienvenida ──
