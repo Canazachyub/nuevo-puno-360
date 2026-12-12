@@ -47,6 +47,36 @@ window.NP_VIAS_VISTA = [
 window.NP_GALERIAS = {
  "deporte": [
   {
+   "video": "1ErtJrGVphz-pM7WX2eqaWlBOoxoKMZnr",
+   "mini": "img/areas/deporte/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · vista aérea"
+  },
+  {
+   "video": "1VBS6I8BdeKSJNmb58NqhXJENAtI5U3Sg",
+   "mini": "img/areas/deporte/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · juegos infantiles"
+  },
+  {
+   "img": "img/areas/deporte/pro_revelado.webp",
+   "mini": "img/areas/deporte/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · Vista aérea general"
+  },
+  {
+   "img": "img/areas/deporte/pro_canchas.webp",
+   "mini": "img/areas/deporte/pro_canchas_m.webp",
+   "txt": "Render fotorrealista · 3 canchas de grass"
+  },
+  {
+   "img": "img/areas/deporte/pro_piletas.webp",
+   "mini": "img/areas/deporte/pro_piletas_m.webp",
+   "txt": "Render fotorrealista · Pileta, pista de trote y losas deportivas"
+  },
+  {
+   "img": "img/areas/deporte/pro_juegos.webp",
+   "mini": "img/areas/deporte/pro_juegos_m.webp",
+   "txt": "Render fotorrealista · Juegos infantiles"
+  },
+  {
    "video": "1ZkQ7QdJQR4dm-IpCbcoh-xqC-AdpDXCm",
    "mini": "img/areas/deporte/revelado_m.webp",
    "txt": "Vuelo de dron · modelo 3D fiel al plano"
@@ -54,32 +84,32 @@ window.NP_GALERIAS = {
   {
    "img": "img/areas/deporte/revelado.webp",
    "mini": "img/areas/deporte/revelado_m.webp",
-   "txt": "Vista general"
+   "txt": "Modelo 3D · Vista general"
   },
   {
    "img": "img/areas/deporte/canchas.webp",
    "mini": "img/areas/deporte/canchas_m.webp",
-   "txt": "3 canchas de grass"
+   "txt": "Modelo 3D · 3 canchas de grass"
   },
   {
    "img": "img/areas/deporte/piletas.webp",
    "mini": "img/areas/deporte/piletas_m.webp",
-   "txt": "Piletas, pista y losas deportivas"
+   "txt": "Modelo 3D · Piletas, pista y losas deportivas"
   },
   {
    "img": "img/areas/deporte/juegos.webp",
    "mini": "img/areas/deporte/juegos_m.webp",
-   "txt": "Juegos infantiles"
+   "txt": "Modelo 3D · Juegos infantiles"
   },
   {
    "img": "img/areas/deporte/cenital.webp",
    "mini": "img/areas/deporte/cenital_m.webp",
-   "txt": "Vista desde arriba"
+   "txt": "Modelo 3D · Vista desde arriba"
   },
   {
    "img": "img/areas/deporte/orbita.webp",
    "mini": "img/areas/deporte/orbita_m.webp",
-   "txt": "Vuelo alrededor"
+   "txt": "Modelo 3D · Vuelo alrededor"
   },
   {
    "img": "img/areas/deporte/plano.webp",
@@ -89,6 +119,21 @@ window.NP_GALERIAS = {
  ],
  "laguna": [
   {
+   "img": "img/areas/laguna/pro_revelado.webp",
+   "mini": "img/areas/laguna/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · Vista aérea general"
+  },
+  {
+   "img": "img/areas/laguna/pro_rasante.webp",
+   "mini": "img/areas/laguna/pro_rasante_m.webp",
+   "txt": "Render fotorrealista · Vuelo bajo"
+  },
+  {
+   "img": "img/areas/laguna/pro_plaza.webp",
+   "mini": "img/areas/laguna/pro_plaza_m.webp",
+   "txt": "Render fotorrealista · Plaza circular"
+  },
+  {
    "video": "1QIwKabszLGon8H96P7ZYokueBhjGVVYf",
    "mini": "img/areas/laguna/revelado_m.webp",
    "txt": "Vuelo de dron · modelo 3D fiel al plano"
@@ -96,27 +141,27 @@ window.NP_GALERIAS = {
   {
    "img": "img/areas/laguna/revelado.webp",
    "mini": "img/areas/laguna/revelado_m.webp",
-   "txt": "Vista general"
+   "txt": "Modelo 3D · Vista general"
   },
   {
    "img": "img/areas/laguna/rasante.webp",
    "mini": "img/areas/laguna/rasante_m.webp",
-   "txt": "Vuelo rasante"
+   "txt": "Modelo 3D · Vuelo rasante"
   },
   {
    "img": "img/areas/laguna/plaza.webp",
    "mini": "img/areas/laguna/plaza_m.webp",
-   "txt": "Plaza circular"
+   "txt": "Modelo 3D · Plaza circular"
   },
   {
    "img": "img/areas/laguna/cenital.webp",
    "mini": "img/areas/laguna/cenital_m.webp",
-   "txt": "Vista desde arriba"
+   "txt": "Modelo 3D · Vista desde arriba"
   },
   {
    "img": "img/areas/laguna/orbita.webp",
    "mini": "img/areas/laguna/orbita_m.webp",
-   "txt": "Vuelo alrededor"
+   "txt": "Modelo 3D · Vuelo alrededor"
   },
   {
    "img": "img/areas/laguna/plano.webp",
@@ -126,6 +171,21 @@ window.NP_GALERIAS = {
  ],
  "parque-e": [
   {
+   "video": "1jjJPwGoVBUTbD5jWg8JN4n6KN0uXdMzS",
+   "mini": "img/areas/parque-e/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · paseo arbolado"
+  },
+  {
+   "img": "img/areas/parque-e/pro_revelado.webp",
+   "mini": "img/areas/parque-e/pro_revelado_m.webp",
+   "txt": "Render fotorrealista · Vista aérea general"
+  },
+  {
+   "img": "img/areas/parque-e/pro_rasante.webp",
+   "mini": "img/areas/parque-e/pro_rasante_m.webp",
+   "txt": "Render fotorrealista · Vuelo bajo"
+  },
+  {
    "video": "1xOgtr_lsoMpjvlHcDROk7dkfyDBAqwji",
    "mini": "img/areas/parque-e/revelado_m.webp",
    "txt": "Vuelo de dron · modelo 3D fiel al plano"
@@ -133,22 +193,22 @@ window.NP_GALERIAS = {
   {
    "img": "img/areas/parque-e/revelado.webp",
    "mini": "img/areas/parque-e/revelado_m.webp",
-   "txt": "Vista general"
+   "txt": "Modelo 3D · Vista general"
   },
   {
    "img": "img/areas/parque-e/rasante.webp",
    "mini": "img/areas/parque-e/rasante_m.webp",
-   "txt": "Vuelo rasante"
+   "txt": "Modelo 3D · Vuelo rasante"
   },
   {
    "img": "img/areas/parque-e/cenital.webp",
    "mini": "img/areas/parque-e/cenital_m.webp",
-   "txt": "Vista desde arriba"
+   "txt": "Modelo 3D · Vista desde arriba"
   },
   {
    "img": "img/areas/parque-e/orbita.webp",
    "mini": "img/areas/parque-e/orbita_m.webp",
-   "txt": "Vuelo alrededor"
+   "txt": "Modelo 3D · Vuelo alrededor"
   },
   {
    "img": "img/areas/parque-e/plano.webp",
