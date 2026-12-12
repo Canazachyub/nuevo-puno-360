@@ -299,7 +299,7 @@
     var r = p.map(function (q) { return [q[0] * Math.cos(ang) - q[1] * Math.sin(ang), -(q[0] * Math.sin(ang) + q[1] * Math.cos(ang))]; });
     var xs = r.map(function (q) { return q[0]; }), ys = r.map(function (q) { return q[1]; });
     var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-    var W = 300, H = 230, pad = 46, s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+    var W = 300, H = 230, padX = 66, padY = 30, s = Math.min((W - 2 * padX) / (x1 - x0), (H - 2 * padY) / (y1 - y0));
     var ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
     var P = r.map(function (q) { return [ox + (q[0] - x0) * s, oy + (q[1] - y0) * s]; });
     var cx = P.reduce(function (m, q) { return m + q[0]; }, 0) / n, cy = P.reduce(function (m, q) { return m + q[1]; }, 0) / n;
@@ -308,10 +308,19 @@
       '" fill-opacity=".92" stroke="#1d1d1f" stroke-width="2" stroke-linejoin="round"/>';
     for (var j = 0; j < n; j++) {
       var u = P[j], v = P[(j + 1) % n], mx = (u[0] + v[0]) / 2, my = (u[1] + v[1]) / 2;
-      var dx = mx - cx, dy = my - cy, dd = Math.hypot(dx, dy) || 1;
-      svg += '<text class="cota" x="' + (mx + dx / dd * 18) + '" y="' + (my + dy / dd * 13) + '">' + L.l[j].toFixed(2) + ' m</text>';
+      // normal hacia afuera del lado; la distancia depende del tamaño del texto (no se pisa con el lote)
+      var ex = v[0] - u[0], ey = v[1] - u[1], el_ = Math.hypot(ex, ey) || 1, nx = ey / el_, ny = -ex / el_;
+      if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+      var t = L.l[j].toFixed(2) + ' m', mw = t.length * 3.3, gap = 7 + Math.abs(nx) * mw + Math.abs(ny) * 6;
+      svg += '<text class="cota" x="' + (mx + nx * gap) + '" y="' + (my + ny * gap) + '">' + t + '</text>';
     }
-    svg += '<text class="area-croquis" x="' + cx + '" y="' + cy + '">' + L.a.toFixed(1) + ' m²</text>';
+    // área: se achica para entrar en el lote; si es angosto y alto, va en vertical
+    var bx = Math.max.apply(0, P.map(function (q) { return q[0]; })) - Math.min.apply(0, P.map(function (q) { return q[0]; }));
+    var by = Math.max.apply(0, P.map(function (q) { return q[1]; })) - Math.min.apply(0, P.map(function (q) { return q[1]; }));
+    var ta = L.a.toFixed(1) + ' m²', ancho = ta.length * 0.68, vert = bx < ancho * 13 && by > bx * 1.3;
+    var lado = vert ? by : bx, fs = Math.max(9, Math.min(15, (lado - 12) / ancho));
+    svg += '<text class="area-croquis" style="font-size:' + fs.toFixed(1) + 'px" x="' + cx + '" y="' + cy + '"' +
+      (vert ? ' transform="rotate(-90 ' + cx + ' ' + cy + ')"' : '') + '>' + ta + '</text>';
     svg += '<g transform="translate(' + (W - 24) + ',30) rotate(' + (-ang * 180 / Math.PI) + ')"><path d="M0,-13 L6,7 L0,3 L-6,7Z" fill="#8E0A0F"/>' +
       '<text class="norte" y="-16">N</text></g></svg>';
     return svg;
