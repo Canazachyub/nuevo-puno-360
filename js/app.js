@@ -3,7 +3,7 @@
    Datos en vivo desde Apps Script (estados, precios, fotos); el equipo entra con usuario y contraseña. */
 (function () {
   'use strict';
-  var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, PUNTOS = window.NP_PUNTOS || [], PORTAL = window.NP_PORTAL;
+  var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, PUNTOS = window.NP_PUNTOS || [], GAL = window.NP_GALERIAS || {}, PORTAL = window.NP_PORTAL;
   var K = 6;              // px CSS por metro del plano (más = más nítido, más memoria)
   var NS = 'http://www.w3.org/2000/svg';
   var params = new URLSearchParams(location.search);
@@ -193,32 +193,55 @@
     return svg;
   }
 
-  // ── video del espacio público (vuelo de dron fiel al plano, sin personas) alojado en Drive ──
-  var vv = null;
-  function verVideoArea(p) {
-    if (!vv) {
-      vv = document.createElement('div'); vv.className = 'visor-video'; vv.hidden = true;
-      vv.innerHTML = '<div class="vv-caja"><header><b></b><button type="button" data-a="cerrar" aria-label="Cerrar">✕</button></header>' +
-        '<div class="vv-marco"><iframe allow="autoplay; fullscreen" allowfullscreen></iframe></div><footer></footer></div>';
-      document.body.appendChild(vv);
-      vv.addEventListener('click', function (e) { if (e.target === vv || (e.target.dataset && e.target.dataset.a === 'cerrar')) cerrarVideoArea(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !vv.hidden) cerrarVideoArea(); });
+  // ── galería del espacio público: vuelo de dron (Drive) + fotos del render + el plano. Todo fiel al plano, sin personas ──
+  var gv = null, gl = { lista: [], i: 0 };
+  function verGaleria(p) {
+    gl.lista = GAL[p.id] || []; if (!gl.lista.length) return; gl.i = 0;
+    if (!gv) {
+      gv = document.createElement('div'); gv.className = 'visor-video'; gv.hidden = true;
+      gv.innerHTML = '<div class="vv-caja"><header><b></b><button type="button" data-a="cerrar" aria-label="Cerrar">✕</button></header>' +
+        '<div class="vv-marco"><iframe allow="autoplay; fullscreen" allowfullscreen></iframe><img alt="">' +
+        '<button type="button" class="vv-flecha vv-ant" data-a="ant" aria-label="Anterior">‹</button><button type="button" class="vv-flecha vv-sig" data-a="sig" aria-label="Siguiente">›</button></div>' +
+        '<footer></footer><nav class="vv-tiras"></nav></div>';
+      document.body.appendChild(gv);
+      gv.addEventListener('click', function (e) {
+        var a = e.target.closest('[data-a]'), t = e.target.closest('[data-i]');
+        if (e.target === gv || (a && a.dataset.a === 'cerrar')) cerrarGaleria();
+        else if (a && a.dataset.a === 'ant') mostrarGaleria(gl.i - 1);
+        else if (a && a.dataset.a === 'sig') mostrarGaleria(gl.i + 1);
+        else if (t) mostrarGaleria(+t.dataset.i);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (gv.hidden) return;
+        if (e.key === 'Escape') cerrarGaleria(); else if (e.key === 'ArrowLeft') mostrarGaleria(gl.i - 1); else if (e.key === 'ArrowRight') mostrarGaleria(gl.i + 1);
+      });
     }
-    vv.querySelector('b').textContent = p.nombre;
-    vv.querySelector('footer').textContent = p.videoNota || 'Vuelo de dron · modelo 3D fiel al plano aprobado';
-    vv.querySelector('iframe').src = 'https://drive.google.com/file/d/' + p.video + '/preview';
-    vv.hidden = false;
+    gv.querySelector('header b').textContent = p.nombre;
+    gv.querySelector('.vv-tiras').innerHTML = gl.lista.map(function (x, k) {
+      return '<button type="button" data-i="' + k + '" title="' + x.txt + '"><img src="' + x.mini + '" alt="" loading="lazy">' + (x.video ? '<em>▶</em>' : '') + '</button>';
+    }).join('');
+    gv.querySelector('.vv-tiras').hidden = gl.lista.length < 2;
+    gv.querySelectorAll('.vv-flecha').forEach(function (b) { b.hidden = gl.lista.length < 2; });
+    mostrarGaleria(0); gv.hidden = false;
   }
-  function cerrarVideoArea() { vv.hidden = true; vv.querySelector('iframe').src = 'about:blank'; }
+  function mostrarGaleria(k) {
+    var n = gl.lista.length; gl.i = (k + n) % n; var x = gl.lista[gl.i], fr = gv.querySelector('iframe'), im = gv.querySelector('.vv-marco > img');
+    if (x.video) { im.hidden = true; fr.hidden = false; fr.src = 'https://drive.google.com/file/d/' + x.video + '/preview'; }
+    else { fr.hidden = true; fr.src = 'about:blank'; im.hidden = false; im.src = x.img; im.alt = x.txt; }
+    gv.querySelector('footer').textContent = x.txt + (n > 1 ? '  ·  ' + (gl.i + 1) + ' / ' + n : '');
+    gv.querySelectorAll('.vv-tiras button').forEach(function (b, j) { b.classList.toggle('activo', j === gl.i); });
+  }
+  function cerrarGaleria() { gv.hidden = true; gv.querySelector('iframe').src = 'about:blank'; }
 
   // ── íconos de puntos de interés y portal sobre la foto ──
   function crearExtras(o) {
     PUNTOS.forEach(function (p) {
       var d = document.createElement('button');
       d.className = 'poi'; d.innerHTML = '<img src="img/ia/ico-' + p.icono + '.png" alt=""><span>' + p.nombre + '</span>';
-      if (p.video) { d.classList.add('poi-video'); d.innerHTML += '<em class="poi-play" aria-label="Ver vuelo de dron">▶</em>'; }
+      var gal = GAL[p.id] || [], conVideo = gal.some(function (x) { return x.video; });
+      if (gal.length) { d.classList.add('poi-video'); d.innerHTML += '<em class="poi-play" aria-label="Ver galería">' + (conVideo ? '▶' : '🖼') + '</em>'; }
       d.onclick = function () { pausar(); var m = mirarA(o, p.x, p.y); m.fov = 60 * Math.PI / 180; o.escena.lookTo(m, { transitionDuration: 900 });
-        if (p.video) setTimeout(function () { verVideoArea(p); }, 700); };
+        if (gal.length) setTimeout(function () { verGaleria(p); }, 700); };
       var w = document.createElement('div'); w.className = 'poi-ancla';
       w.innerHTML = '<i class="poi-pin"></i>'; w.insertBefore(d, w.firstChild);
       if (p.tallo) w.style.setProperty('--tallo', p.tallo + 'px');

@@ -42,3 +42,139 @@ window.NP_VIAS_VISTA = [
   { escena: 'centro', lineas: ['Carretera Interoceánica', 'Autopista Puno – Moquegua'],
     ancla: [-0.5709, 0.0523], guia: [[-0.8843, 0.0405], [-0.2387, 0.0676]], largo: 22 }
 ];
+
+// Galería de cada espacio público (render fiel al plano, sin personas). video = ID de Drive (compartido «cualquiera con el enlace»).
+window.NP_GALERIAS = {
+ "deporte": [
+  {
+   "video": "1ZkQ7QdJQR4dm-IpCbcoh-xqC-AdpDXCm",
+   "mini": "img/areas/deporte/revelado_m.webp",
+   "txt": "Vuelo de dron · modelo 3D fiel al plano"
+  },
+  {
+   "img": "img/areas/deporte/revelado.webp",
+   "mini": "img/areas/deporte/revelado_m.webp",
+   "txt": "Vista general"
+  },
+  {
+   "img": "img/areas/deporte/canchas.webp",
+   "mini": "img/areas/deporte/canchas_m.webp",
+   "txt": "3 canchas de grass"
+  },
+  {
+   "img": "img/areas/deporte/piletas.webp",
+   "mini": "img/areas/deporte/piletas_m.webp",
+   "txt": "Piletas, pista y losas deportivas"
+  },
+  {
+   "img": "img/areas/deporte/juegos.webp",
+   "mini": "img/areas/deporte/juegos_m.webp",
+   "txt": "Juegos infantiles"
+  },
+  {
+   "img": "img/areas/deporte/cenital.webp",
+   "mini": "img/areas/deporte/cenital_m.webp",
+   "txt": "Vista desde arriba"
+  },
+  {
+   "img": "img/areas/deporte/orbita.webp",
+   "mini": "img/areas/deporte/orbita_m.webp",
+   "txt": "Vuelo alrededor"
+  },
+  {
+   "img": "img/areas/deporte/plano.webp",
+   "mini": "img/areas/deporte/plano_m.webp",
+   "txt": "Así está en el plano aprobado"
+  }
+ ],
+ "laguna": [
+  {
+   "video": "1QIwKabszLGon8H96P7ZYokueBhjGVVYf",
+   "mini": "img/areas/laguna/revelado_m.webp",
+   "txt": "Vuelo de dron · modelo 3D fiel al plano"
+  },
+  {
+   "img": "img/areas/laguna/revelado.webp",
+   "mini": "img/areas/laguna/revelado_m.webp",
+   "txt": "Vista general"
+  },
+  {
+   "img": "img/areas/laguna/rasante.webp",
+   "mini": "img/areas/laguna/rasante_m.webp",
+   "txt": "Vuelo rasante"
+  },
+  {
+   "img": "img/areas/laguna/plaza.webp",
+   "mini": "img/areas/laguna/plaza_m.webp",
+   "txt": "Plaza circular"
+  },
+  {
+   "img": "img/areas/laguna/cenital.webp",
+   "mini": "img/areas/laguna/cenital_m.webp",
+   "txt": "Vista desde arriba"
+  },
+  {
+   "img": "img/areas/laguna/orbita.webp",
+   "mini": "img/areas/laguna/orbita_m.webp",
+   "txt": "Vuelo alrededor"
+  },
+  {
+   "img": "img/areas/laguna/plano.webp",
+   "mini": "img/areas/laguna/plano_m.webp",
+   "txt": "Así está en el plano aprobado"
+  }
+ ],
+ "parque-e": [
+  {
+   "video": "1xOgtr_lsoMpjvlHcDROk7dkfyDBAqwji",
+   "mini": "img/areas/parque-e/revelado_m.webp",
+   "txt": "Vuelo de dron · modelo 3D fiel al plano"
+  },
+  {
+   "img": "img/areas/parque-e/revelado.webp",
+   "mini": "img/areas/parque-e/revelado_m.webp",
+   "txt": "Vista general"
+  },
+  {
+   "img": "img/areas/parque-e/rasante.webp",
+   "mini": "img/areas/parque-e/rasante_m.webp",
+   "txt": "Vuelo rasante"
+  },
+  {
+   "img": "img/areas/parque-e/cenital.webp",
+   "mini": "img/areas/parque-e/cenital_m.webp",
+   "txt": "Vista desde arriba"
+  },
+  {
+   "img": "img/areas/parque-e/orbita.webp",
+   "mini": "img/areas/parque-e/orbita_m.webp",
+   "txt": "Vuelo alrededor"
+  },
+  {
+   "img": "img/areas/parque-e/plano.webp",
+   "mini": "img/areas/parque-e/plano_m.webp",
+   "txt": "Así está en el plano aprobado"
+  }
+ ],
+ "megacentro": [
+  {
+   "img": "img/areas/megacentro/plano.webp",
+   "mini": "img/areas/megacentro/plano_m.webp",
+   "txt": "Megacentro Comercial del Sur · 27,263.98 m² · así está en el plano aprobado"
+  }
+ ],
+ "salud": [
+  {
+   "img": "img/areas/salud/plano.webp",
+   "mini": "img/areas/salud/plano_m.webp",
+   "txt": "Área reservada para Salud · 900 m² · así está en el plano aprobado"
+  }
+ ],
+ "educacion": [
+  {
+   "img": "img/areas/educacion/plano.webp",
+   "mini": "img/areas/educacion/plano_m.webp",
+   "txt": "Área reservada para Educación · 1,800 m² · así está en el plano aprobado"
+  }
+ ]
+};
