@@ -193,12 +193,32 @@
     return svg;
   }
 
+  // ── video del espacio público (vuelo de dron fiel al plano, sin personas) alojado en Drive ──
+  var vv = null;
+  function verVideoArea(p) {
+    if (!vv) {
+      vv = document.createElement('div'); vv.className = 'visor-video'; vv.hidden = true;
+      vv.innerHTML = '<div class="vv-caja"><header><b></b><button type="button" data-a="cerrar" aria-label="Cerrar">✕</button></header>' +
+        '<div class="vv-marco"><iframe allow="autoplay; fullscreen" allowfullscreen></iframe></div><footer></footer></div>';
+      document.body.appendChild(vv);
+      vv.addEventListener('click', function (e) { if (e.target === vv || (e.target.dataset && e.target.dataset.a === 'cerrar')) cerrarVideoArea(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !vv.hidden) cerrarVideoArea(); });
+    }
+    vv.querySelector('b').textContent = p.nombre;
+    vv.querySelector('footer').textContent = p.videoNota || 'Vuelo de dron · modelo 3D fiel al plano aprobado';
+    vv.querySelector('iframe').src = 'https://drive.google.com/file/d/' + p.video + '/preview';
+    vv.hidden = false;
+  }
+  function cerrarVideoArea() { vv.hidden = true; vv.querySelector('iframe').src = 'about:blank'; }
+
   // ── íconos de puntos de interés y portal sobre la foto ──
   function crearExtras(o) {
     PUNTOS.forEach(function (p) {
       var d = document.createElement('button');
       d.className = 'poi'; d.innerHTML = '<img src="img/ia/ico-' + p.icono + '.png" alt=""><span>' + p.nombre + '</span>';
-      d.onclick = function () { pausar(); var m = mirarA(o, p.x, p.y); m.fov = 60 * Math.PI / 180; o.escena.lookTo(m, { transitionDuration: 900 }); };
+      if (p.video) { d.classList.add('poi-video'); d.innerHTML += '<em class="poi-play" aria-label="Ver vuelo de dron">▶</em>'; }
+      d.onclick = function () { pausar(); var m = mirarA(o, p.x, p.y); m.fov = 60 * Math.PI / 180; o.escena.lookTo(m, { transitionDuration: 900 });
+        if (p.video) setTimeout(function () { verVideoArea(p); }, 700); };
       var w = document.createElement('div'); w.className = 'poi-ancla';
       w.innerHTML = '<i class="poi-pin"></i>'; w.insertBefore(d, w.firstChild);
       if (p.tallo) w.style.setProperty('--tallo', p.tallo + 'px');

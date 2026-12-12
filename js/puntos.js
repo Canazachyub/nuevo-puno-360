@@ -3,12 +3,12 @@
 // x / y = metros en el plano (este / norte), origen UTM 387000 E · 8246600 N (mismo sistema que datos-lotes.js).
 // Las posiciones salen de los textos del PLANO DE LOTIZACION VENTILLA (GENERAL).
 window.NP_PUNTOS = [
-  { id: 'laguna',     nombre: 'Laguna y recreación pública', icono: 'laguna',    x: -282, y: 205 },
+  { id: 'laguna',     nombre: 'Laguna y recreación pública', icono: 'laguna',    x: -282, y: 205, video: '1QIwKabszLGon8H96P7ZYokueBhjGVVYf' },
   { id: 'megacentro', nombre: 'Megacentro Comercial del Sur', icono: 'comercial', x: -54,  y: 72 },
-  { id: 'deporte',    nombre: 'Área recreacional · canchas',  icono: 'deporte',   x: 231,  y: 57 },
+  { id: 'deporte',    nombre: 'Área recreacional · canchas',  icono: 'deporte',   x: 231,  y: 57, video: '1ZkQ7QdJQR4dm-IpCbcoh-xqC-AdpDXCm' },
   { id: 'educacion',  nombre: 'Educación',                     icono: 'educacion', x: 159,  y: -69 },
   { id: 'salud',      nombre: 'Salud',                         icono: 'salud',     x: 114,  y: -69, tallo: 78 },
-  { id: 'parque-e',   nombre: 'Recreación pública',            icono: 'parque',    x: 693,  y: 75 }
+  { id: 'parque-e',   nombre: 'Recreación pública',            icono: 'parque',    x: 693,  y: 75, video: '1xOgtr_lsoMpjvlHcDROk7dkfyDBAqwji' }
 ];
 
 // Portal de ingreso (imagen generada con Codex, es una propuesta: se muestra con la etiqueta "Proyección").
