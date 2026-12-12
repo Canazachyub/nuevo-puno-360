@@ -29,6 +29,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .btn.claro:hover { background: rgba(255,255,255,.26); }
 .btn.mini { padding: 4px 10px; font-size: 12px; }
 .btn.ok { background: #e7f7ee; border-color: #bfe8d0; color: #136b3c; }
+.btn.curso { background: #e7eefb; border-color: #c6d6f5; color: var(--azul); }
+.tarjeta.en-curso { border-left-color: var(--cuotas); }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--gris); margin-bottom: 10px; }
 input, select, textarea { font: inherit; font-weight: 500; font-size: 14px; color: var(--tinta); border: 1px solid var(--borde); border-radius: 8px;
                           padding: 8px 10px; background: #fff; width: 100%; }
@@ -88,10 +90,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(227,20,28,.3
 .filtro.chk input { width: auto; }
 
 /* tablero */
-.tablero { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 12px; }
+.tablero { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 12px; }
 .columna { background: var(--fondo); border-radius: 10px; padding: 10px; min-height: 120px; max-height: 70vh; overflow-y: auto; }
 .columna h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 2px 4px 10px; display: flex; justify-content: space-between; }
-.columna[data-estado="Pendiente"] h3 { color: var(--rojo); } .columna[data-estado="Reprogramado"] h3 { color: #b07d00; }
+.columna[data-estado="Pendiente"] h3 { color: var(--rojo); } .columna[data-estado="En curso"] h3 { color: var(--cuotas); } .columna[data-estado="Reprogramado"] h3 { color: #b07d00; }
 .columna[data-estado="Hecho"] h3 { color: #136b3c; } .columna[data-estado="Cancelado"] h3 { color: var(--gris); }
 .cuenta { background: #fff; border-radius: 999px; padding: 0 8px; font-size: 12px; }
 .vacio { color: var(--gris); font-weight: 300; text-align: center; padding: 16px 0; }

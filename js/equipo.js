@@ -12,7 +12,7 @@
   var CLAVE_SES = 'casaperu_equipo_ses';
   var CADA = 60 * 1000;            // tareas, equipo y KPIs (respeta los límites del backend: 60 llamadas / 10 min por acción)
   var CADA_LENTO = 5 * 60 * 1000;  // clientes y lotes (límite 20 / 10 min)
-  var ESTADOS = ['Pendiente', 'Reprogramado', 'Hecho', 'Cancelado'];
+  var ESTADOS = ['Pendiente', 'En curso', 'Reprogramado', 'Hecho', 'Cancelado'];
   var ETQ_LOTE = { disponible: 'Disponible', separado: 'Separado', vendido: 'Vendido', cuotas: 'A cuotas', nodisponible: 'No disponible' };
 
   var S = { ses: null, equipo: [], acts: [], opciones: {}, resumen: null, clientes: null, lotes: null, vista: 'tablero',
@@ -130,7 +130,7 @@
   function pintarKpis() {
     var r = S.resumen; if (!r) return;
     var t = r.tareas, c = r.clientes || {}, l = r.lotes.porEstado, hechasMes = r.porAgente.reduce(function (a, x) { return a + x.hechasMes; }, 0);
-    var k = [['Pendientes', t.pendientes, t.Reprogramado + ' reprogramadas', ''], ['Atrasadas', t.atrasadas, 'fecha vencida', t.atrasadas ? 'alerta' : ''],
+    var k = [['Pendientes', t.pendientes, (t['En curso'] || 0) + ' en curso · ' + t.Reprogramado + ' reprogramadas', ''], ['Atrasadas', t.atrasadas, 'fecha vencida', t.atrasadas ? 'alerta' : ''],
              ['Para hoy', t.hoy, r.hoy ? fechaCorta(r.hoy) : '', ''], ['Hechas este mes', hechasMes, t.Hecho + ' en total', 'ok'],
              ['Clientes nuevos', c.nuevosMes || 0, (c.nuevos7d || 0) + ' en 7 días', ''], ['Clientes activos', c.activos || 0, (c.total || 0) + ' en total', ''],
              ['Lotes disponibles', l.disponible, r.lotes.total + ' lotes', 'disp'], ['Separados', l.separado, r.lotes.separacionesVencidas + ' vencidas', r.lotes.separacionesVencidas ? 'alerta' : 'sep'],
@@ -186,13 +186,14 @@
     if (a['Código']) meta.push('Lote ' + esc(a['Código']));
     if (a.Cliente) meta.push(esc(a.Cliente));
     if (a['Monto S/']) meta.push(esc(soles(a['Monto S/'])));
-    return '<article class="tarjeta' + (a.atrasada ? ' atrasada' : '') + '" data-id="' + esc(a.ID) + '">' +
+    return '<article class="tarjeta' + (a.atrasada ? ' atrasada' : a.Estado === 'En curso' ? ' en-curso' : '') + '" data-id="' + esc(a.ID) + '">' +
       '<div class="t-cab">' + (a.Prioridad ? '<span class="prio p-' + esc(a.Prioridad) + '">' + esc(a.Prioridad) + '</span>' : '<span></span>') +
       '<span class="t-fecha">' + esc(fechaCorta(a.Fecha)) + (a.Hora ? ' ' + esc(a.Hora) : '') + (a.atrasada ? ' · atrasada' : '') + '</span></div>' +
       '<h4>' + esc(titulo) + '</h4><p class="t-meta">' + meta.join(' · ') + '</p>' +
       '<p class="t-quien"><span class="avatar">' + esc(String(quien).charAt(0).toUpperCase()) + '</span>' + esc(quien) +
       (a['Asignado por'] && a['Asignado por'] !== a.nombreResponsable ? '<small> · de ' + esc(a.apodoAsignador || a['Asignado por']) + '</small>' : '') + '</p>' +
-      '<div class="t-acc">' + (a.pendiente ? '<button class="btn mini ok" data-acc="hecha">Hecha</button>' : '') +
+      '<div class="t-acc">' + (a.pendiente && a.Estado !== 'En curso' ? '<button class="btn mini curso" data-acc="encurso">En curso</button>' : '') +
+      (a.pendiente ? '<button class="btn mini ok" data-acc="hecha">Hecha</button>' : '') +
       '<button class="btn mini" data-acc="editar">Editar</button></div></article>';
   }
   ['filtroAgente', 'filtroTexto', 'filtroAsignadas'].forEach(function (id) { $(id).addEventListener('input', pintarTablero); });
@@ -200,10 +201,11 @@
     var b = ev.target.closest('button[data-acc]'); if (!b) return;
     var id = b.closest('.tarjeta').dataset.id, a = S.acts.filter(function (x) { return String(x.ID) === id; })[0]; if (!a) return;
     if (b.dataset.acc === 'editar') return abrirTarea(a);
+    var hecha = b.dataset.acc === 'hecha';
     b.disabled = true;
-    api('actualizarTarea', { id: a.ID, estado: 'Hecho', nota: 'Cerrada desde el panel' }).then(function (r) {
+    api('actualizarTarea', hecha ? { id: a.ID, estado: 'Hecho', nota: 'Cerrada desde el panel' } : { id: a.ID, estado: 'En curso' }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      reemplazar(r.tarea); pintarTablero(); aviso('Tarea marcada como hecha', 'ok'); refrescar(false);
+      reemplazar(r.tarea); pintarTablero(); aviso(hecha ? 'Tarea marcada como hecha' : 'Tarea en curso', 'ok'); refrescar(false);
     }).catch(function (err) { b.disabled = false; aviso(err.message, 'error'); });
   });
   function reemplazar(t) { if (!t) return; var i = S.acts.findIndex(function (x) { return x.ID === t.ID; }); if (i >= 0) S.acts[i] = t; else S.acts.push(t); }
