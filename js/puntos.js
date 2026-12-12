@@ -21,6 +21,6 @@ window.NP_PORTAL = { img: 'img/ia/portal.png', x: 359, y: -140, ancho: 32, alto:
 window.NP_VIAS = [
   { lineas: ['Carretera Interoceánica', 'Autopista Puno – Moquegua'], alto: 26,
     // cartel: punto del suelo donde va el centro del texto, guía recta (ESTE→OESTE) para su giro, e inclinación (90 = pegado al suelo)
-    ancla: [345, -428], guia: [[700, -474], [-400, -466]], inclinacion: 62,
+    ancla: [345, -452], guia: [[700, -474], [-400, -466]], inclinacion: 62,
     puntos: [[1650, -420], [1252, -478], [1071, -533], [826, -539], [587, -501], [450, -482], [326, -473], [186, -466], [62, -465], [-22, -465], [-91, -476], [-450, -520]] }
 ];

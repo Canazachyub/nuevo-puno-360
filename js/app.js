@@ -189,11 +189,6 @@
       textos.push({ t: t, x: c[0], y: -c[1], ang: 0, lote: false });
     });
     g0.setAttribute('opacity', CFG.opacidadPlano);
-    // vías con nombre sobre el suelo (fuera del recuadro del plano: el SVG deja ver lo que sobresale)
-    (window.NP_VIAS || []).forEach(function (V, i) {
-      var gv = el('g', { class: 'via' }, svg), d = curva(V.puntos.map(function (q) { return [q[0], -q[1]]; }));
-      el('path', { d: d, class: 'via-linea' }, gv);
-    });
     svg._textos = textos;
     return svg;
   }
