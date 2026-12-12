@@ -1,6 +1,6 @@
 /* Residencial Nuevo Puno · recorrido 360 de lotes
    Visor Marzipano con 3 tomas de dron. El plano oficial (vector + base HD) va pegado al suelo de cada toma.
-   Datos en vivo desde Apps Script (estados, precios, fotos); el equipo entra con usuario y PIN. */
+   Datos en vivo desde Apps Script (estados, precios, fotos); el equipo entra con usuario y contraseña. */
 (function () {
   'use strict';
   var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, PUNTOS = window.NP_PUNTOS || [], PORTAL = window.NP_PORTAL;
@@ -520,9 +520,9 @@
   modal.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, msg = f.querySelector('.error'); msg.textContent = '';
-    apiPost({ accion: 'login', usuario: f.usuario.value, pin: f.pin.value }).then(function (r) {
+    apiPost({ accion: 'login', usuario: f.usuario.value, clave: f.clave.value }).then(function (r) {
       EQ.token = r.token; sessionStorage.setItem('np_token', r.token);
-      f.pin.value = ''; modal.hidden = true; return refrescarEquipo();
+      f.clave.value = ''; modal.hidden = true; return refrescarEquipo();
     }).then(function () { if (EQ.usuario) aviso('Bienvenido, ' + EQ.usuario.nombre); })
       .catch(function (err) { msg.textContent = err.message; });
   });
