@@ -50,7 +50,7 @@
   }
   // Caché de la hoja: los estados cambian cada tanto (una venta no es cada segundo), así que se guardan
   // en el navegador y solo se vuelve a consultar la hoja cuando pasó CACHE_MS. La página abre al instante.
-  var CACHE_MS = 60 * 60 * 1000, CACHE_KEY = 'np_cfg_' + (ASESOR_SLUG || '_');
+  var CACHE_MS = 15 * 60 * 1000, CACHE_KEY = 'np_cfg_' + (ASESOR_SLUG || '_');
   function aplicarConfig(c) {
     R.estados = c.estados || {}; R.precios = c.precios || {}; R.iniciales = c.iniciales || {};
     R.promo = c.promo || ''; R.fotos = c.fotos || {};
@@ -818,14 +818,14 @@
   var cache0 = leerCache(); if (cache0) aplicarConfig(cache0.c);       // pinta al instante con lo guardado
   if (EQ.token) refrescarEquipo(); else cargarRemoto();
   if (API) {
-    // público: la hoja se vuelve a leer como máximo 1 vez por hora; equipo (con sesión): cada 5 min
+    // público: la hoja se vuelve a leer como máximo cada 15 min (se revisa el vencimiento cada minuto, sin red); equipo (con sesión): cada 5 min
     var ultEq = Date.now();
     var tic = function () {
       if (document.hidden) return;
       if (EQ.usuario) { if (Date.now() - ultEq > 5 * 60000) { ultEq = Date.now(); refrescarEquipo(); } }
       else cargarRemoto();
     };
-    setInterval(tic, 5 * 60000);
+    setInterval(tic, 60000);
     document.addEventListener('visibilitychange', tic);
   } else {
     document.body.classList.add('sin-api');
