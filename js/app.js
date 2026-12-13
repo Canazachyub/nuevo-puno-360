@@ -4,7 +4,10 @@
 (function () {
   'use strict';
   var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, PUNTOS = window.NP_PUNTOS || [], GAL = window.NP_GALERIAS || {}, PORTAL = window.NP_PORTAL;
-  var K = 6;              // px CSS por metro del plano (más = más nítido, más memoria)
+  // px CSS por metro del plano. En PC 6; en celulares (pantallas densas, dpr 2–4) el plano 3D medía
+  // 7145 px × dpr y superaba la textura máxima de la GPU del móvil: se cortaba, parpadeaba o no cargaba.
+  // Se limita a ~7 px de pantalla reales por metro (lo mismo que se ve en «modo escritorio»).
+  var K = Math.max(2.5, Math.min(6, 7.5 / (window.devicePixelRatio || 1)));
   var NS = 'http://www.w3.org/2000/svg';
   var params = new URLSearchParams(location.search);
   var AJUSTAR = params.has('ajustar');
@@ -365,7 +368,8 @@
   // ── escenas ──
   var actual = null, nav = document.getElementById('escenas'), caja = null;
   Object.keys(escenas).forEach(function (id) {
-    var b = document.createElement('button'); b.textContent = escenas[id].nombre; b.dataset.id = id;
+    var b = document.createElement('button'), nm = escenas[id].nombre, m = nm.match(/^(Vista\s+)(.*)$/i); b.dataset.id = id;
+    if (m) b.innerHTML = '<span class="v-pre">' + m[1] + '</span><span class="v-nom">' + m[2] + '</span>'; else b.textContent = nm;
     b.onclick = function () { cambiarEscena(id); }; nav.appendChild(b);
   });
   function cambiarEscena(id, mirar) {
