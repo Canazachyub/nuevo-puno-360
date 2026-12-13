@@ -11,8 +11,12 @@
   <meta property="og:image" content="img/og.jpg">
   <link rel="icon" href="img/isotipo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preload" href="img/plano_base.webp?v=2" as="image">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=41">
+  <link rel="stylesheet" href="css/app.css?v=42">
 </head>
 <body>
   <div id="pano"></div>
@@ -20,7 +24,7 @@
   <!-- barra superior -->
   <header id="barra">
     <button id="btn-menu" class="icono" aria-label="Abrir menú" aria-expanded="false">☰</button>
-    <img class="logo-np" src="img/logo-nuevo-puno.png" alt="Residencial Nuevo Puno">
+    <img class="logo-np" src="img/logo-nuevo-puno.webp" alt="Residencial Nuevo Puno">
     <span class="solo-equipo chip-equipo">● <span id="quien"></span></span>
     <nav id="escenas" aria-label="Tomas 360"></nav>
     <button id="btn-giro" class="icono" aria-label="Pausar o reanudar el giro" title="Giro automático">⏸</button>
@@ -69,17 +73,17 @@
   <!-- bienvenida -->
   <section id="bienvenida" hidden>
     <div class="bv-caja">
-      <div class="bv-foto"><img src="img/ia/portal-foto.jpg" alt="Portal de ingreso de Residencial Nuevo Puno (proyección)"><span class="sello">Proyección</span></div>
+      <div class="bv-foto"><img src="img/ia/portal-foto.webp" loading="lazy" decoding="async" alt="Portal de ingreso de Residencial Nuevo Puno (proyección)"><span class="sello">Proyección</span></div>
       <div class="bv-texto">
-        <img class="bv-lettering" src="img/ia/lettering-360.png" alt="Recorre tu lote en 360°">
+        <img class="bv-lettering" src="img/ia/lettering-360.webp" loading="lazy" alt="Recorre tu lote en 360°">
         <ol class="bv-pasos">
-          <li><img src="img/ia/ico-ubicacion.png" alt=""><span><b>Elige una vista</b> del dron arriba a la derecha</span></li>
-          <li><img src="img/ia/ico-medidas.png" alt=""><span><b>Toca un lote</b> para ver medidas, fotos y precio</span></li>
-          <li><img src="img/ia/ico-distancia.png" alt=""><span><b>Sepáralo</b> por WhatsApp en un minuto</span></li>
+          <li><img src="img/ia/ico-ubicacion.webp" loading="lazy" alt=""><span><b>Elige una vista</b> del dron arriba a la derecha</span></li>
+          <li><img src="img/ia/ico-medidas.webp" loading="lazy" alt=""><span><b>Toca un lote</b> para ver medidas, fotos y precio</span></li>
+          <li><img src="img/ia/ico-distancia.webp" loading="lazy" alt=""><span><b>Sepáralo</b> por WhatsApp en un minuto</span></li>
         </ol>
         <button class="bv-btn" data-empezar>Empezar recorrido</button>
       </div>
-      <img class="bv-mascota" src="img/ia/mascota-dron.png" alt="">
+      <img class="bv-mascota" src="img/ia/mascota-dron.webp" loading="lazy" alt="">
     </div>
   </section>
 
@@ -121,9 +125,10 @@
   <div id="aviso" role="status"></div>
 
   <script src="vendor/marzipano.js"></script>
-  <script src="js/datos-lotes.js?v=41"></script>
-  <script src="js/puntos.js?v=41"></script>
-  <script src="js/config.js?v=41"></script>
-  <script src="js/app.js?v=41"></script>
+  <script src="js/datos-lotes.js?v=42"></script>
+  <script src="js/puntos.js?v=42"></script>
+  <script src="js/config.js?v=42"></script>
+  <script src="js/app.js?v=42"></script>
+  <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 </body>
 </html>

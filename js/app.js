@@ -48,16 +48,28 @@
     return fetch(API, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); })
       .then(function (j) { if (!j.ok) throw new Error(j.error || 'Error'); return j; });
   }
-  function cargarRemoto() {
+  // Caché de la hoja: los estados cambian cada tanto (una venta no es cada segundo), así que se guardan
+  // en el navegador y solo se vuelve a consultar la hoja cuando pasó CACHE_MS. La página abre al instante.
+  var CACHE_MS = 60 * 60 * 1000, CACHE_KEY = 'np_cfg_' + (ASESOR_SLUG || '_');
+  function aplicarConfig(c) {
+    R.estados = c.estados || {}; R.precios = c.precios || {}; R.iniciales = c.iniciales || {};
+    R.promo = c.promo || ''; R.fotos = c.fotos || {};
+    if (c.whatsapp && c.whatsapp.numero) { R.wa = String(c.whatsapp.numero).replace(/\D/g, ''); R.waMsg = c.whatsapp.mensaje || R.waMsg; }
+    if (c.asesor) R.asesor = c.asesor;
+    repintarTodo();
+  }
+  function leerCache() {
+    try { var x = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return x && x.c && x.c.ok ? x : null; } catch (e) { return null; }
+  }
+  function cargarRemoto(forzar) {
     if (!API) return Promise.resolve();
+    var x = leerCache();
+    if (x && !forzar && Date.now() - x.t < CACHE_MS) return Promise.resolve();
     return apiGet().then(function (c) {
       if (!c || !c.ok) return;
-      R.estados = c.estados || {}; R.precios = c.precios || {}; R.iniciales = c.iniciales || {};
-      R.promo = c.promo || ''; R.fotos = c.fotos || {};
-      if (c.whatsapp && c.whatsapp.numero) { R.wa = String(c.whatsapp.numero).replace(/\D/g, ''); R.waMsg = c.whatsapp.mensaje || R.waMsg; }
-      if (c.asesor) R.asesor = c.asesor;
-      repintarTodo();
-    }).catch(function () { aviso('Sin conexión con la hoja · se muestran los datos guardados'); });
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), c: c })); } catch (e) {}
+      aplicarConfig(c);
+    }).catch(function () { if (!x) aviso('Sin conexión con la hoja · se muestran los datos guardados'); });
   }
   function registrarConsulta(codigo, origen) {
     if (!API) return;
@@ -237,7 +249,7 @@
   function crearExtras(o) {
     PUNTOS.forEach(function (p) {
       var d = document.createElement('button');
-      d.className = 'poi'; d.innerHTML = '<img src="img/ia/ico-' + p.icono + '.png" alt=""><span>' + p.nombre + '</span>';
+      d.className = 'poi'; d.innerHTML = '<img src="img/ia/ico-' + p.icono + '.webp" alt=""><span>' + p.nombre + '</span>';
       var gal = GAL[p.id] || [], conVideo = gal.some(function (x) { return x.video; });
       if (gal.length) { d.classList.add('poi-video'); d.innerHTML += '<em class="poi-play" aria-label="Ver galería">' + (conVideo ? '▶' : '🖼') + '</em>'; }
       d.onclick = function () { pausar(); var m = mirarA(o, p.x, p.y); m.fov = 60 * Math.PI / 180; o.escena.lookTo(m, { transitionDuration: 900 });
@@ -479,7 +491,7 @@
           (editable ? '<span class="borrar" data-borrar="' + x.id + '" title="Eliminar">✕</span>' : '') + '</button>';
       }).join('') + '</div>';
     } else if (!editable && cod !== 'PROYECTO') {
-      h += '<figure class="referencial"><img src="img/ia/casa-referencial.jpg" alt="Casa de ejemplo en un lote de 9 m de frente">' +
+      h += '<figure class="referencial"><img src="img/ia/casa-referencial.webp" loading="lazy" alt="Casa de ejemplo en un lote de 9 m de frente">' +
         '<figcaption>Así podría verse tu casa · <b>imagen referencial</b></figcaption></figure>';
     }
     if (editable) h += '<label class="subir"><input type="file" accept="image/*" multiple data-subir="' + cod + '"> ＋ Agregar fotos</label>';
@@ -698,7 +710,7 @@
   function salir() {
     if (EQ.token && API) apiPost({ accion: 'salir', token: EQ.token }).catch(function () {});
     EQ = { token: '', usuario: null, lotes: {}, fotos: {} }; sessionStorage.removeItem('np_token');
-    document.body.classList.remove('equipo'); cargarRemoto();
+    document.body.classList.remove('equipo'); var xc = leerCache(); if (xc) aplicarConfig(xc.c); else cargarRemoto(true);
   }
 
   // ── leyenda, promo y beneficios ──
@@ -724,7 +736,7 @@
   function pintarBeneficio() {
     if (!BEN.length) return;
     var x = BEN[bi % BEN.length], y = BEN[(bi + 1) % BEN.length];
-    ben.innerHTML = [x, y].map(function (b) { return '<div><img src="img/ia/ico-' + b.icono + '.png" alt=""><span>' + b.texto + '</span></div>'; }).join('<hr>');
+    ben.innerHTML = [x, y].map(function (b) { return '<div><img src="img/ia/ico-' + b.icono + '.webp" alt=""><span>' + b.texto + '</span></div>'; }).join('<hr>');
     ben.classList.remove('entra'); void ben.offsetWidth; ben.classList.add('entra');
     bi += 2;
   }
@@ -803,10 +815,18 @@
 
   // ── arranque ──
   pintarLeyenda(); pintarWA(); pintarPromo();
-  cargarRemoto().then(function () { if (EQ.token) refrescarEquipo(); });
+  var cache0 = leerCache(); if (cache0) aplicarConfig(cache0.c);       // pinta al instante con lo guardado
+  if (EQ.token) refrescarEquipo(); else cargarRemoto();
   if (API) {
-    setInterval(function () { if (!document.hidden) (EQ.usuario ? refrescarEquipo() : cargarRemoto()); }, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) (EQ.usuario ? refrescarEquipo() : cargarRemoto()); });
+    // público: la hoja se vuelve a leer como máximo 1 vez por hora; equipo (con sesión): cada 5 min
+    var ultEq = Date.now();
+    var tic = function () {
+      if (document.hidden) return;
+      if (EQ.usuario) { if (Date.now() - ultEq > 5 * 60000) { ultEq = Date.now(); refrescarEquipo(); } }
+      else cargarRemoto();
+    };
+    setInterval(tic, 5 * 60000);
+    document.addEventListener('visibilitychange', tic);
   } else {
     document.body.classList.add('sin-api');
   }

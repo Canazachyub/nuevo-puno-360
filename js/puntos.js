@@ -13,7 +13,7 @@ window.NP_PUNTOS = [
 
 // Portal de ingreso (imagen generada con Codex, es una propuesta: se muestra con la etiqueta "Proyección").
 // x / y = punto del suelo donde se para el portal; ancho y alto en metros.
-window.NP_PORTAL = { img: 'img/ia/portal.png', x: 359, y: -140, ancho: 32, alto: 16.4, etiqueta: 'Portal de ingreso · proyección' };
+window.NP_PORTAL = { img: 'img/ia/portal.webp', x: 359, y: -140, ancho: 32, alto: 16.4, etiqueta: 'Portal de ingreso · proyección' };
 
 // Vías con nombre pintado sobre el suelo (como en los planos de lotización en perspectiva).
 // puntos = trazo de la vía en el plano (x, y en metros; se calcularon marcando la vía en la toma del dron central).
