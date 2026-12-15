@@ -151,8 +151,11 @@
     });
     var o = { id: e.id, nombre: e.nombre, dron: e, aj: aj, escena: esc, vista: vista, extras: [] };
     o.svg = crearPlanoSVG();
-    var ancla = document.createElement('div'); ancla.className = 'plano-ancla'; ancla.appendChild(o.svg);
-    o.piezas = crearPiezas(); o.piezas.forEach(function (pz) { ancla.appendChild(pz.svg); });
+    var ancla = document.createElement('div'); ancla.className = 'plano-ancla';
+    var proy = crearProyeccion(); proy.forEach(function (pz) { ancla.appendChild(pz.svg); });   // debajo del plano
+    ancla.appendChild(o.svg);
+    var ed = crearPiezas(); ed.forEach(function (pz) { ancla.appendChild(pz.svg); });
+    o.piezas = proy.concat(ed);
     o.hotspot = esc.hotspotContainer().createHotspot(ancla, { yaw: 0, pitch: Math.PI / 2 }, { perspective: { radius: 100 } });
     escenas[e.id] = o;
     crearExtras(o);
@@ -162,6 +165,16 @@
   });
 
   function centro(o) { return [o.dron.x + o.aj.dx, o.dron.y + o.aj.dy]; }
+  // calles y bulevar proyectados AFUERA del encuadre del plano (herramientas/plano_proyeccion.py): una imagen
+  // chica por tramo, así el lienzo del plano no crece y no baja la resolución en el celular
+  function crearProyeccion() {
+    return ((window.NP_PROYECCION || {}).piezas || []).map(function (p) {
+      var s = el('svg', { width: p.w * K, height: p.h * K, viewBox: p.x + ' ' + p.y + ' ' + p.w + ' ' + p.h });
+      s.style.pointerEvents = 'none';
+      el('image', { href: p.src, x: p.x, y: p.y, width: p.w, height: p.h, preserveAspectRatio: 'none' }, s);
+      return { svg: s, x: p.x, y: p.y };
+    });
+  }
   function crearPiezas() {
     var br = (ED.elementos || []).filter(function (e) { return e.tipo === 'brocha' && e.visible !== false; });
     return (ED.elementos || []).filter(aparte).map(function (e) {
@@ -235,7 +248,7 @@
     var textos = [];
     var svg = el('svg', { width: VB.w * K, height: VB.h * K, viewBox: VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h, 'text-rendering': 'geometricPrecision' });
     var g0 = el('g', { class: 'capa-plano' }, svg);
-    el('image', { href: 'img/plano_base.webp?v=2', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
+    el('image', { href: 'img/plano_base.webp?v=4', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
     var gl = el('g', { class: 'capa-lotes' }, g0), gt = el('g', { class: 'capa-textos' }, g0);
     LOTES.forEach(function (L) {
       el('polygon', { points: puntos(L.p), class: 'lote st-' + estadoDe(L.id), 'data-id': L.id }, gl);
