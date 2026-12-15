@@ -2,8 +2,8 @@
 // No editar a mano: usar el editor o el MCP. Coordenadas en metros del plano (x este, y norte).
 window.NP_EDICION = {
  "version": 1,
- "actualizado": "2026-12-14T22:44:59",
+ "actualizado": "2026-12-14T23:08:18",
  "elementos": [],
  "ocultos": [],
- "ultimo_cambio": "capa vacía inicial"
+ "ultimo_cambio": "capa vacía"
 };

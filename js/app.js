@@ -112,6 +112,24 @@
   var autorotar = Marzipano.autorotate({ yawSpeed: 0.035, targetPitch: 0.42, targetFov: 100 * Math.PI / 180 });
   var girando = true;
   var B = PLANO.base;
+  // lienzo del SVG = plano + lo agregado con el editor (pistas prolongadas, imágenes…): lo que queda fuera del
+  // SVG no se dibuja. Si crece, K baja para no pasar el presupuesto de memoria gráfica (celulares sobre todo).
+  var VB = (function () {
+    var x0 = B.x, y0 = B.y, x1 = B.x + B.w, y1 = B.y + B.h;
+    function ver(x, y, m) { m = m || 0; x0 = Math.min(x0, x - m); x1 = Math.max(x1, x + m); y0 = Math.min(y0, -y - m); y1 = Math.max(y1, -y + m); }
+    (ED.elementos || []).forEach(function (e) {
+      if (e.puntos) e.puntos.forEach(function (q) { ver(+q[0], +q[1], (+e.ancho || +e.grosor || 1) / 2 + 1); });
+      else if (e.tipo === 'imagen' && e.modo !== 'parado') ver(e.x, e.y, Math.hypot(e.ancho, e.alto) / 2);
+      else if (e.tipo === 'texto') ver(e.x, e.y, (String(e.texto).length * (+e.tam || 6)) / 2);
+    });
+    var LIM = 1500;   // no más de 1,5 km por lado alrededor del plano
+    x0 = Math.max(x0, B.x - LIM); y0 = Math.max(y0, B.y - LIM); x1 = Math.min(x1, B.x + B.w + LIM); y1 = Math.min(y1, B.y + B.h + LIM);
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  })();
+  (function () {
+    var dpr = window.devicePixelRatio || 1, presup = (dpr > 1.5 ? 56 : 58) * B.w * B.h;   // px² que ya funcionaban
+    K = Math.max(1.5, Math.min(K, Math.sqrt(presup / (VB.w * VB.h)) / dpr));
+  })();
 
   var escenas = {};
   PLANO.escenasDron.forEach(function (e) {
@@ -136,8 +154,8 @@
 
   function ubicarPlano(o) {
     var c = centro(o);
-    o.svg.style.left = ((B.x - c[0]) * K) + 'px';      // el SVG cubre solo el plano; se ubica respecto al punto bajo el dron
-    o.svg.style.top = ((B.y + c[1]) * K) + 'px';
+    o.svg.style.left = ((VB.x - c[0]) * K) + 'px';      // el SVG cubre el plano (+ lo editado); se ubica respecto al punto bajo el dron
+    o.svg.style.top = ((VB.y + c[1]) * K) + 'px';
     o.hotspot.setPosition({ yaw: -o.aj.rumbo * Math.PI / 180, pitch: Math.PI / 2 });
     o.hotspot.setPerspective({
       radius: K * o.dron.altura * o.aj.escala,
@@ -193,7 +211,7 @@
 
     function crearPlanoSVG() {
     var textos = [];
-    var svg = el('svg', { width: B.w * K, height: B.h * K, viewBox: B.x + ' ' + B.y + ' ' + B.w + ' ' + B.h, 'text-rendering': 'geometricPrecision' });
+    var svg = el('svg', { width: VB.w * K, height: VB.h * K, viewBox: VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h, 'text-rendering': 'geometricPrecision' });
     var g0 = el('g', { class: 'capa-plano' }, svg);
     el('image', { href: 'img/plano_base.webp?v=2', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
     var gl = el('g', { class: 'capa-lotes' }, g0), gt = el('g', { class: 'capa-textos' }, g0);
@@ -219,25 +237,7 @@
   }
 
   // elementos agregados con el editor / MCP: líneas, áreas y textos pintados sobre el suelo
-  function dibujarEdicion(svg) {
-    var g = el('g', { class: 'capa-edicion' }, svg);
-    (ED.elementos || []).forEach(function (e) {
-      var c = e.color || '#E3141C';
-      if (e.tipo === 'linea') {
-        var w = +e.grosor || 1.2, at = { points: puntos(e.puntos), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-        if (e.discontinua) at['stroke-dasharray'] = (w * 3) + ' ' + (w * 2.2);
-        el('polyline', at, g);
-      } else if (e.tipo === 'area') {
-        el('polygon', { points: puntos(e.puntos), fill: c, 'fill-opacity': e.opacidad == null ? 0.45 : e.opacidad,
-          stroke: e.borde || c, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, g);
-      } else if (e.tipo === 'texto') {
-        var tam = +e.tam || 6, t = el('text', { x: e.x, y: -e.y, 'font-size': tam, fill: c, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          'font-weight': 800, 'font-family': 'Montserrat, Arial, sans-serif', stroke: 'rgba(0,0,0,.55)', 'stroke-width': tam * 0.07, 'paint-order': 'stroke',
-          transform: 'rotate(' + (-(+e.rot || 0)) + ' ' + e.x + ' ' + (-e.y) + ')' }, g);
-        t.textContent = e.texto;
-      }
-    });
-  }
+  function dibujarEdicion(svg) { if (window.NP_DIBUJAR_EDICION) window.NP_DIBUJAR_EDICION(svg, ED); }
 
   // ── galería del espacio público: vuelo de dron (Drive) + fotos del render + el plano. Todo fiel al plano, sin personas ──
   var gv = null, gl = { lista: [], i: 0 };
@@ -370,6 +370,19 @@
         if (dyaw < 0) giro += 180;   // que no quede de cabeza
         hv.setPosition({ yaw: m.yaw, pitch: m.pitch });
         hv.setPerspective({ radius: m.d3 * KV, extraTransforms: 'rotateZ(' + giro.toFixed(2) + 'deg) rotateX(' + (V.inclinacion || 60) + 'deg)' });
+      } });
+    });
+    // imágenes «paradas» de la capa de edición: de pie sobre el suelo, mirando a la cámara (como el portal)
+    (ED.elementos || []).forEach(function (E) {
+      if (E.tipo !== 'imagen' || E.modo !== 'parado') return;
+      var KI = 24, wi = E.ancho * KI, hi = E.alto * KI, ci = document.createElement('div'); ci.className = 'portal-ancla';
+      ci.innerHTML = '<div class="portal img-edicion" style="width:' + wi + 'px;height:' + hi + 'px;left:' + (-wi / 2) + 'px;top:' + (-hi / 2) + 'px;opacity:' + (E.opacidad == null ? 1 : E.opacidad) + '">' +
+        '<img src="' + E.src + '" alt=""></div>';
+      var hi2 = o.escena.hotspotContainer().createHotspot(ci, { yaw: 0, pitch: 0 }, { perspective: { radius: 100 } });
+      o.extras.push({ ubicar: function () {
+        var m = mirarA(o, E.x, E.y, E.alto / 2);
+        hi2.setPosition({ yaw: m.yaw, pitch: m.pitch });
+        hi2.setPerspective({ radius: m.d3 * KI });
       } });
     });
     if (PORTAL) {

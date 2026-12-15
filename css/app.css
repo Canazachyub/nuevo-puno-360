@@ -357,3 +357,4 @@ body.con-panel #beneficios, body.con-panel #promo { display: none; }
 }
 @media (max-width: 340px) { .logo-np { display: none; } }
 .plano-ancla .capa-edicion { pointer-events: none; }
+.img-edicion img { filter: none; }
