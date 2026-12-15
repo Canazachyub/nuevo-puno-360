@@ -8,7 +8,7 @@
   <link rel="icon" href="img/isotipo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/equipo.css?v=20">
+  <link rel="stylesheet" href="css/equipo.css?v=21">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -169,6 +169,7 @@
           <label class="filtro">Tipo<select id="inmTipo"><option value="">Todos</option></select></label>
           <label class="filtro">Estado<select id="inmEstado"><option value="">Todos</option><option>Disponible</option><option>Separado</option><option>Vendido</option><option>Alquilado</option><option>No disponible</option></select></label>
           <label class="filtro">Legal<select id="inmLegal"><option value="">Todos</option><option>🟢 En regla</option><option>🟡 Por revisar</option><option>🔴 Con problemas</option><option>⚪ Sin revisar</option></select></label>
+          <label class="filtro">Según el PDU<select id="inmPDUFiltro"><option value="">Todo</option></select></label>
           <label class="filtro">Buscar<input id="inmTxt" placeholder="código, dirección, agente"></label>
         </div>
         <div id="inmLeyenda" class="inm-leyenda"></div>
@@ -231,6 +232,6 @@
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script defer src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-  <script defer src="js/inmuebles-panel.js?v=20"></script>
+  <script defer src="js/inmuebles-panel.js?v=21"></script>
 </body>
 </html>

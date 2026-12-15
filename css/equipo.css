@@ -393,3 +393,25 @@ body.sin-scroll { overflow: hidden; }
 .pdu-pop .leaflet-popup-content { margin: 12px 14px; font-size: 12.5px; }
 .pdu-pop .leaflet-popup-content > small { display: block; margin-top: 6px; font-size: 10.5px; }
 .inm-pdu { font-size: 12.5px; }
+
+/* ── Panel «PDU» del mapa, secciones de la ficha ── */
+.ctl-pdu { background: #fff; }
+.ctl-pdu-b { width: auto !important; padding: 0 10px; font-weight: 800; font-size: 12px; letter-spacing: .04em; color: var(--vino) !important; }
+.ctl-pdu.abierto .ctl-pdu-b { background: var(--vino); color: #fff !important; }
+.ctl-pdu-p { width: 250px; max-height: 60vh; overflow: auto; padding: 10px 12px; border-top: 1px solid var(--borde); font-size: 12px; }
+.ctl-pdu-t { display: block; font-size: 12.5px; margin-bottom: 6px; }
+.ctl-pdu-g { margin: 8px 0; }
+.ctl-pdu-g small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--gris2); font-weight: 800; margin-bottom: 3px; }
+.ctl-pdu-g label { flex-direction: row; align-items: center; gap: 7px; margin: 0; padding: 3px 0; font-weight: 600; color: var(--tinta); cursor: pointer; font-size: 12px; }
+.ctl-pdu-p p { margin: 6px 0 0; font-size: 10.5px; color: var(--gris); }
+.pdu-sec { border-top: 1px dashed var(--borde); padding: 6px 0 2px; }
+.pdu-sec:first-child { border-top: 0; }
+.pdu-sec h5 { margin: 2px 0 4px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--vino); }
+.pdu-z { display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: start; margin: 4px 0; font-size: 12.5px; }
+.pdu-z > small { color: var(--gris); font-size: 11.5px; padding-top: 1px; }
+.pdu-z > span { display: flex; flex-direction: column; gap: 3px; }
+.pdu-z > span > span, .pdu-z em { font-style: normal; display: flex; gap: 6px; align-items: baseline; }
+.pdu-z i { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; border: 1px solid rgba(0,0,0,.15); transform: translateY(1px); }
+.pdu-pop .pdu-z { grid-template-columns: 110px 1fr; font-size: 12px; }
+.ctl-pdu-g label { display: flex; justify-content: flex-start; text-align: left; line-height: 1.25; }
+.ctl-pdu-g label input { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; flex: none; box-shadow: none; border: 0; background: none; accent-color: var(--vino); }
