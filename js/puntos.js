@@ -49,6 +49,16 @@ window.NP_VIAS_VISTA = [
 window.NP_GALERIAS = {
  "deporte": [
   {
+   "video": "1-pzgGblBSLyiudBtjtrhSyDYJoG1fncj",
+   "mini": "img/areas/deporte/pro_revelado_m.webp",
+   "txt": "Recorrido 3D fiel al plano · Parque del Niño"
+  },
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/deporte/pro_revelado_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "video": "1ErtJrGVphz-pM7WX2eqaWlBOoxoKMZnr",
    "mini": "img/areas/deporte/pro_revelado_m.webp",
    "txt": "Render fotorrealista · vista aérea"
@@ -121,6 +131,16 @@ window.NP_GALERIAS = {
  ],
  "laguna": [
   {
+   "video": "17FjIkLoByYioBRW64evlYoU2GqgDf-wb",
+   "mini": "img/areas/laguna/pro_revelado_m.webp",
+   "txt": "Recorrido 3D fiel al plano · Zona Recreativa Laguna"
+  },
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/laguna/pro_revelado_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "img": "img/areas/laguna/pro_revelado.webp",
    "mini": "img/areas/laguna/pro_revelado_m.webp",
    "txt": "Render fotorrealista · Vista aérea general"
@@ -173,6 +193,11 @@ window.NP_GALERIAS = {
  ],
  "parque-e": [
   {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/parque-e/pro_revelado_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "video": "1jjJPwGoVBUTbD5jWg8JN4n6KN0uXdMzS",
    "mini": "img/areas/parque-e/pro_revelado_m.webp",
    "txt": "Render fotorrealista · paseo arbolado"
@@ -220,6 +245,16 @@ window.NP_GALERIAS = {
  ],
  "megacentro": [
   {
+   "video": "10EKggTlXcZbHJVpyS4-jABz2u0JuGpkm",
+   "mini": "img/areas/megacentro/v3_mod_megacentro_aereo_m.webp",
+   "txt": "Recorrido 3D fiel al plano · Megacentro Comercial del Sur"
+  },
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/megacentro/v3_mod_megacentro_aereo_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "img": "img/areas/megacentro/v3_ia_megacentro_aereo.webp",
    "mini": "img/areas/megacentro/v3_ia_megacentro_aereo_m.webp",
    "txt": "Proyección fotorrealista · vista aérea del Megacentro"
@@ -257,6 +292,16 @@ window.NP_GALERIAS = {
  ],
  "salud": [
   {
+   "video": "1Y40cIrGLTuHXpNTSd7fwpgjeBkaJs4WM",
+   "mini": "img/areas/salud/v3_mod_salud_aereo_m.webp",
+   "txt": "Recorrido 3D fiel al plano · Zona Salud y Zona Educación"
+  },
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/salud/v3_mod_salud_aereo_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "img": "img/areas/salud/v3_ia_salud_ingreso.webp",
    "mini": "img/areas/salud/v3_ia_salud_ingreso_m.webp",
    "txt": "Proyección fotorrealista · posta de salud propuesta"
@@ -284,6 +329,16 @@ window.NP_GALERIAS = {
  ],
  "educacion": [
   {
+   "video": "1Y40cIrGLTuHXpNTSd7fwpgjeBkaJs4WM",
+   "mini": "img/areas/educacion/v3_mod_educacion_ingreso_m.webp",
+   "txt": "Recorrido 3D fiel al plano · Zona Educación y Zona Salud"
+  },
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/educacion/v3_mod_educacion_ingreso_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
+  {
    "img": "img/areas/educacion/v3_ia_colegio.webp",
    "mini": "img/areas/educacion/v3_ia_colegio_m.webp",
    "txt": "Proyección fotorrealista · colegio propuesto"
@@ -310,6 +365,11 @@ window.NP_GALERIAS = {
   }
  ],
  "cc1": [
+  {
+   "video": "1afuWcfvk2ssUvl2oyBL6wBthdfWo4x6m",
+   "mini": "img/areas/cc1/v3_ia_cc1_aereo_m.webp",
+   "txt": "Recorrido 3D completo · todo Residencial Nuevo Puno"
+  },
   {
    "img": "img/areas/cc1/v3_ia_cc1_aereo.webp",
    "mini": "img/areas/cc1/v3_ia_cc1_aereo_m.webp",
