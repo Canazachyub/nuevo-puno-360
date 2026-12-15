@@ -14,7 +14,12 @@
   var PUNTOS = (window.NP_PUNTOS || []).filter(function (p) { return !OCULTO['poi:' + p.id]; })
     .concat((ED.elementos || []).filter(function (e) { return e.tipo === 'marcador' && e.visible !== false; })
       .map(function (e) { return { id: e.id, nombre: e.texto, icono: e.icono || 'ubicacion', x: e.x, y: e.y }; }));
-  var PORTAL = OCULTO.portal ? null : window.NP_PORTAL;
+  var PORTAL_ED = (ED.elementos || []).filter(function (e) { return e.tipo === 'portal'; })[0];   // portal movido/escalado en el editor
+  var PORTAL = OCULTO.portal || !window.NP_PORTAL ? null : Object.assign({}, window.NP_PORTAL,
+    PORTAL_ED ? { x: +PORTAL_ED.x, y: +PORTAL_ED.y, ancho: +PORTAL_ED.ancho, alto: +PORTAL_ED.alto } : {});
+  // líneas largas fuera del plano (prolongación de calles): van en SVG propios y chicos, así no agrandan el
+  // lienzo del plano (que bajaría su nitidez en celulares)
+  function aparte(e) { return e.tipo === 'pista' && e.estilo === 'lineas' && e.visible !== false && e.puntos && e.puntos.length > 1; }
   // px CSS por metro del plano. En PC 6; en celulares (pantallas densas, dpr 2–4) el plano 3D medía
   // 7145 px × dpr y superaba la textura máxima de la GPU del móvil: se cortaba, parpadeaba o no cargaba.
   // Se limita a ~7 px de pantalla reales por metro (lo mismo que se ve en «modo escritorio»).
@@ -122,6 +127,7 @@
     var x0 = B.x, y0 = B.y, x1 = B.x + B.w, y1 = B.y + B.h;
     function ver(x, y, m) { m = m || 0; x0 = Math.min(x0, x - m); x1 = Math.max(x1, x + m); y0 = Math.min(y0, -y - m); y1 = Math.max(y1, -y + m); }
     (ED.elementos || []).forEach(function (e) {
+      if (aparte(e) || e.tipo === 'brocha' || e.tipo === 'portal') return;
       if (e.puntos) e.puntos.forEach(function (q) { ver(+q[0], +q[1], (+e.ancho || +e.grosor || 1) / 2 + 1); });
       else if (e.tipo === 'imagen' && e.modo !== 'parado') ver(e.x, e.y, Math.hypot(e.ancho, e.alto) / 2);
       else if (e.tipo === 'texto') ver(e.x, e.y, (String(e.texto).length * (+e.tam || 6)) / 2);
@@ -146,6 +152,7 @@
     var o = { id: e.id, nombre: e.nombre, dron: e, aj: aj, escena: esc, vista: vista, extras: [] };
     o.svg = crearPlanoSVG();
     var ancla = document.createElement('div'); ancla.className = 'plano-ancla'; ancla.appendChild(o.svg);
+    o.piezas = crearPiezas(); o.piezas.forEach(function (pz) { ancla.appendChild(pz.svg); });
     o.hotspot = esc.hotspotContainer().createHotspot(ancla, { yaw: 0, pitch: Math.PI / 2 }, { perspective: { radius: 100 } });
     escenas[e.id] = o;
     crearExtras(o);
@@ -155,11 +162,22 @@
   });
 
   function centro(o) { return [o.dron.x + o.aj.dx, o.dron.y + o.aj.dy]; }
+  function crearPiezas() {
+    var br = (ED.elementos || []).filter(function (e) { return e.tipo === 'brocha' && e.visible !== false; });
+    return (ED.elementos || []).filter(aparte).map(function (e) {
+      var c = window.NP_CAJA_EDICION(e), w = c[2] - c[0], h = c[3] - c[1];
+      var s = el('svg', { width: w * K, height: h * K, viewBox: c[0] + ' ' + c[1] + ' ' + w + ' ' + h });
+      s.style.pointerEvents = 'none';
+      window.NP_DIBUJAR_EDICION(s, { elementos: [e].concat(br) });
+      return { svg: s, x: c[0], y: c[1] };
+    });
+  }
 
   function ubicarPlano(o) {
     var c = centro(o);
     o.svg.style.left = ((VB.x - c[0]) * K) + 'px';      // el SVG cubre el plano (+ lo editado); se ubica respecto al punto bajo el dron
     o.svg.style.top = ((VB.y + c[1]) * K) + 'px';
+    (o.piezas || []).forEach(function (pz) { pz.svg.style.left = ((pz.x - c[0]) * K) + 'px'; pz.svg.style.top = ((pz.y + c[1]) * K) + 'px'; });
     o.hotspot.setPosition({ yaw: -o.aj.rumbo * Math.PI / 180, pitch: Math.PI / 2 });
     o.hotspot.setPerspective({
       radius: K * o.dron.altura * o.aj.escala,
@@ -241,7 +259,7 @@
   }
 
   // elementos agregados con el editor / MCP: líneas, áreas y textos pintados sobre el suelo
-  function dibujarEdicion(svg) { if (window.NP_DIBUJAR_EDICION) window.NP_DIBUJAR_EDICION(svg, ED); }
+  function dibujarEdicion(svg) { if (window.NP_DIBUJAR_EDICION) window.NP_DIBUJAR_EDICION(svg, ED, { filtro: function (e) { return !aparte(e); } }); }
 
   // ── galería del espacio público: vuelo de dron (Drive) + fotos del render + el plano. Todo fiel al plano, sin personas ──
   var gv = null, gl = { lista: [], i: 0 };
