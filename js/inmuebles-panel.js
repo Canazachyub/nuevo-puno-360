@@ -84,16 +84,19 @@
   function pedir(accion, datos) { return eq().api(accion, datos).then(function (r) { if (!r.ok) throw new Error(r.error || 'No se pudo guardar'); return r; }); }
 
   // ───────────── datos ─────────────
+  var GEN = 0;   // sube al cerrar sesión: lo que llegue de antes se descarta
   function cargar(cb) {
     if (cb) esperan.push(cb);
     if (cargando) return; cargando = true;
     if (!D) $('inmLista').innerHTML = '<p class="inm-vacio">Cargando inmuebles…</p>';
+    var g = GEN;
     eq().api('privado', { proyecto: HOJA }).then(function (r) {
+      if (g !== GEN) return;
       if (!r.ok) throw new Error(/No existe la hoja/.test(r.error || '') ? 'Todavía no hay inmuebles: crea el primero con «+ Nuevo inmueble».' : r.error);
       D = r; ZONAS = {}; pintarFiltros(); pintar();
       if (sel && D.lotes[sel]) ficha(sel, true);
-    }).catch(function (e) { $('inmLista').innerHTML = '<p class="inm-vacio">' + esc(e.message) + '</p>'; if (!D) D = { lotes: {}, fotos: {}, hojas: [] }; })
-      .then(function () { cargando = false; var l = esperan; esperan = []; l.forEach(function (f) { try { f(); } catch (x) {} }); });
+    }).catch(function (e) { if (g !== GEN) return; $('inmLista').innerHTML = '<p class="inm-vacio">' + esc(e.message) + '</p>'; if (!D) D = { lotes: {}, fotos: {}, hojas: [] }; })
+      .then(function () { if (g !== GEN) return; cargando = false; var l = esperan; esperan = []; l.forEach(function (f) { try { f(); } catch (x) {} }); });
   }
   function actualizarLocal(o) {
     if (!o || !o.codigo) return;
@@ -148,27 +151,84 @@
     return c;
   }
 
+  // ───────────── marcadores tipo «pin» (gota a dos tonos con centro blanco) ─────────────
+  function oscuro(hex, f) {
+    var n = parseInt(String(hex).replace('#', ''), 16), k = f || 0.78;
+    return 'rgb(' + [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v * k); }).join(',') + ')';
+  }
+  var GOTA = 'M20 1.5C9.8 1.5 1.5 9.7 1.5 19.8c0 13.2 15.6 27.6 17.4 29.3a1.6 1.6 0 0 0 2.2 0C22.9 47.4 38.5 33 38.5 19.8 38.5 9.7 30.2 1.5 20 1.5z';
+  /** Ícono pin. modo: 'lleno' (venta), 'borde' (alquiler) o 'punteado' (anticresis). */
+  function pin(color, modo, grande, extra) {
+    var w = grande ? 40 : 30, h = Math.round(w * 1.3), id = 'p' + (pin.n = (pin.n || 0) + 1);
+    var cuerpo = modo === 'borde' || modo === 'punteado'
+      ? '<path d="' + GOTA + '" fill="#fff" stroke="' + color + '" stroke-width="3.2"' + (modo === 'punteado' ? ' stroke-dasharray="5 3.5"' : '') + '/>' +
+        '<circle cx="20" cy="19.5" r="7" fill="' + color + '"/><circle cx="20" cy="19.5" r="3.6" fill="#fff"/>'
+      : '<clipPath id="' + id + '"><rect x="20" y="0" width="20" height="52"/></clipPath>' +
+        '<path d="' + GOTA + '" fill="' + color + '"/><path d="' + GOTA + '" fill="' + oscuro(color) + '" clip-path="url(#' + id + ')"/>' +
+        '<circle cx="20" cy="19.5" r="7.6" fill="#fff"/>';
+    return L.divIcon({ className: 'pin' + (grande ? ' pin-sel' : '') + (extra ? ' ' + extra : ''), iconSize: [w, h], iconAnchor: [w / 2, h - 1],
+      tooltipAnchor: [0, -h + 4], popupAnchor: [0, -h + 4],
+      html: '<svg viewBox="0 0 40 52" width="' + w + '" height="' + h + '">' + cuerpo + '</svg>' });
+  }
+
+  /** Marcador del PDU: rombo dorado con estrella (forma y color que no usa ningún inmueble). */
+  var ESTRELLA = 'M20 9.2l3.1 6.4 7 .9-5.1 4.9 1.3 6.9L20 25l-6.3 3.3 1.3-6.9-5.1-4.9 7-.9z';
+  function pinPDU(grande) {
+    var w = grande ? 36 : 26;
+    return L.divIcon({ className: 'pin pin-pdu' + (grande ? ' pin-pdu-t' : ''), iconSize: [w, w], iconAnchor: [w / 2, w / 2], tooltipAnchor: [0, -w / 2], popupAnchor: [0, -w / 2],
+      html: '<svg viewBox="0 0 40 40" width="' + w + '" height="' + w + '"><path d="M20 1.5 38.5 20 20 38.5 1.5 20z" fill="#1B2A41" stroke="#F2C230" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="' + ESTRELLA + '" transform="translate(0 1.3)" fill="' + (grande ? '#FF4D4D' : '#F2C230') + '"/></svg>' });
+  }
+
   // ───────────── capas del PDU Puno 2025-2035 (referenciales) ─────────────
   // Teselas propias en tiles/pdu (herramientas/capas_pdu.py). capas.json trae leyendas, qué teselas existen y los proyectos.
   var PDU = null, pduCapas = {}, pduCanvas = {}, pduProy = null, ZONAS = {}, pduFiltro = '';
   var GRUPOS = ['Normas', 'Crecimiento', 'Mercado', 'Servicios'];
+  var PDU_VER = 3;   // subir al regenerar tiles/pdu: el service worker guarda /tiles/ para siempre (caché primero)
   function cargarPDU() {
     if (PDU) return Promise.resolve(PDU);
     if (cargarPDU.p) return cargarPDU.p;
-    cargarPDU.p = fetch('tiles/pdu/capas.json').then(function (r) { if (!r.ok) throw new Error('sin capas'); return r.json(); })
+    cargarPDU.p = fetch('tiles/pdu/capas.json?v=' + PDU_VER).then(function (r) { if (!r.ok) throw new Error('sin capas'); return r.json(); })
       .then(function (j) {
         j.capas.forEach(function (c) {
-          c.hay = {}; Object.keys(c.teselas).forEach(function (z) { c.teselas[z].forEach(function (t) { c.hay[z + '/' + t] = 1; }); });
+          c.hay = {}; Object.keys(c.teselas || {}).forEach(function (z) { c.teselas[z].forEach(function (t) { c.hay[z + '/' + t] = 1; }); });
           c.porColor = {}; c.clases.forEach(function (q) { c.porColor[q.rgb.join(',')] = q; });
         });
         j.proyectos = j.proyectos || [];
-        PDU = j; return j;
+        // capas vectorizadas (vías): líneas reales en GeoJSON en vez de teselas
+        return Promise.all(j.capas.filter(function (c) { return c.vector; }).map(function (c) {
+          return fetch('tiles/pdu/' + c.vector + '?v=' + PDU_VER).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+            .then(function (g) { c.geo = g; if (g.clases) c.clases = g.clases; }).catch(function () { c.vector = null; });
+        })).then(function () { PDU = j; return j; });
       });
     cargarPDU.p.catch(function () { cargarPDU.p = null; });
     return cargarPDU.p;
   }
   var VACIA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  function anchoVia(k) { var z = mapa ? mapa.getZoom() : 14, base = k < 2 ? 1 : 0.8; return (z <= 13 ? 2.5 : z <= 15 ? 3.5 : z <= 17 ? 5 : 7) * base; }
+  function capaVias(c) {
+    var rend = L.canvas({ pane: 'pduLineas', tolerance: 6 });
+    var estilo = function (casco) {
+      return function (f) {
+        var k = f.properties.k, q = c.clases[k] || {}, w = anchoVia(k);
+        return casco ? { color: '#fff', weight: w + 3, opacity: 0.85, lineCap: 'round', lineJoin: 'round' }
+                     : { color: 'rgb(' + (q.rgb || [90, 90, 90]).join(',') + ')', weight: w, opacity: 1, lineCap: 'round', lineJoin: 'round' };
+      };
+    };
+    var casco = L.geoJSON(c.geo, { renderer: rend, style: estilo(true), interactive: false });
+    var linea = L.geoJSON(c.geo, { renderer: rend, style: estilo(false), bubblingMouseEvents: false,
+      onEachFeature: function (f, ly) {
+        var q = c.clases[f.properties.k] || {};
+        ly.bindTooltip('<b>' + esc(q.codigo || '') + '</b> ' + esc(corto(q.nombre, 80)), { sticky: true });
+        ly.bindPopup('<b>' + esc(q.codigo || 'Vía del PDU') + '</b><br>' + esc(q.nombre || '') + '<br><small class="gris">PDU Puno 2025-2035 · plano PE-08 (referencial)</small>', { maxWidth: 300 });
+      } });
+    var g = L.layerGroup([casco, linea]);
+    var zoom = function () { casco.setStyle(estilo(true)); linea.setStyle(estilo(false)); };
+    g.on('add', function () { mapa.on('zoomend', zoom); zoom(); }).on('remove', function () { mapa.off('zoomend', zoom); });
+    return g;
+  }
   function capaPDU(c) {
+    if (c.geo) return capaVias(c);
     var T = L.TileLayer.extend({
       getTileUrl: function (co) {
         var z = co.z, x = co.x, y = co.y;
@@ -183,7 +243,7 @@
     var g = L.layerGroup();
     PDU.proyectos.forEach(function (p) {
       var t = p.codigo === 'PE-08';
-      L.circleMarker([p.lat, p.lng], { pane: 'pduPuntos', radius: t ? 9 : 6, color: '#fff', weight: 2, fillColor: t ? '#E3141C' : '#6B3FA0', fillOpacity: 1 })
+      L.marker([p.lat, p.lng], { pane: 'pduPuntos', icon: pinPDU(t), zIndexOffset: t ? 500 : 0 })
         .bindTooltip('<b>' + esc(p.codigo) + '</b> ' + esc(corto(p.nombre, 70)))
         .bindPopup('<b>' + (t ? 'Proyecto vial del PDU' : 'Proyecto priorizado ' + esc(p.codigo)) + '</b><br>' + esc(p.nombre), { maxWidth: 300 })
         .addTo(g);
@@ -244,6 +304,7 @@
   function cercania(id, lat, lng, radio) {
     return cargarPDU().then(function () {
       var c = PDU.capas.filter(function (x) { return x.id === id; })[0]; if (!c) return [];
+      if (c.geo) return cercaniaVector(c, lat, lng, radio);
       var t = posTesela(lat, lng), rp = radio / t.mpp, mejor = {};
       var tareas = [];
       for (var tx = Math.floor((t.x - rp) / 256); tx <= Math.floor((t.x + rp) / 256); tx++) {
@@ -263,6 +324,21 @@
       }
       return Promise.all(tareas).then(function () { return Object.keys(mejor).map(function (k) { return mejor[k]; }).sort(function (a, b) { return a.dist - b.dist; }); });
     }).catch(function () { return []; });
+  }
+  /** Distancia real del punto a cada línea (proyección local en metros); la más cercana por proyecto. */
+  function cercaniaVector(c, lat, lng, radio) {
+    var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540, mejor = {};
+    c.geo.features.forEach(function (f) {
+      var q = c.clases[f.properties.k]; if (!q) return;
+      var co = f.geometry.coordinates, dm = Infinity;
+      for (var i = 1; i < co.length; i++) {
+        var ax = (co[i - 1][0] - lng) * kx, ay = (co[i - 1][1] - lat) * ky, bx = (co[i][0] - lng) * kx, by = (co[i][1] - lat) * ky;
+        var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+        var px = ax + t * dx, py = ay + t * dy, d = Math.sqrt(px * px + py * py); if (d < dm) dm = d;
+      }
+      if (dm <= radio && (!mejor[q.codigo] || mejor[q.codigo].dist > dm)) mejor[q.codigo] = { clase: q, dist: dm };
+    });
+    return Object.keys(mejor).map(function (k) { return mejor[k]; }).sort(function (a, b) { return a.dist - b.dist; });
   }
   function proyectosCerca(lat, lng, radio) {
     if (!PDU) return [];
@@ -369,7 +445,7 @@
   }
   function iniciarPDU() {
     ['pdu', 'pduLineas', 'pduPuntos'].forEach(function (n, i) {
-      mapa.createPane(n); mapa.getPane(n).style.zIndex = 330 + i * 5; if (n !== 'pduPuntos') mapa.getPane(n).style.pointerEvents = 'none';
+      mapa.createPane(n); mapa.getPane(n).style.zIndex = 330 + i * 5; if (n === 'pdu') mapa.getPane(n).style.pointerEvents = 'none';
     });
     var panel = controlPDU();
     cargarPDU().then(function () {
@@ -429,7 +505,8 @@
     s.innerHTML = '<option value="">Todos</option>' + tipos.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join(''); s.value = v;
     $('inmLeyenda').innerHTML = tipos.filter(function (t) { return t !== 'Almacén / galpón'; }).map(function (t) {
       return '<span><i style="background:' + COLOR[t] + '"></i>' + esc(t === 'Oficina' ? 'Oficina / almacén' : t) + '</span>';
-    }).join('') + '<span><i style="background:#555"></i>Venta</span><span><i class="borde"></i>Alquiler</span><span><i class="punteado"></i>Anticresis</span>';
+    }).join('') + '<span><i style="background:#555"></i>Venta</span><span><i class="borde"></i>Alquiler</span><span><i class="punteado"></i>Anticresis</span>' +
+      '<span><i class="pdu-rombo"></i>Proyecto del PDU</span>';
   }
 
   function filtrados() {
@@ -460,10 +537,8 @@
         L.polygon(vs, { color: c, weight: o.codigo === sel ? 4 : 2, fillColor: c, fillOpacity: op === 'Venta' ? 0.35 : 0.12, dashArray: op === 'Anticresis' ? '4 4' : null })
           .addTo(capa).on('click', function () { if (!DB) ficha(o.codigo); });
       }
-      var m = L.circleMarker([la, lo], {
-        radius: o.codigo === sel ? 13 : 10, color: c, weight: op === 'Venta' ? 2 : 4, fillColor: op === 'Venta' ? c : '#fff', fillOpacity: op === 'Venta' ? 0.9 : 1,
-        dashArray: op === 'Anticresis' ? '4 4' : null
-      }).addTo(capa);
+      var m = L.marker([la, lo], { icon: pin(c, op === 'Alquiler' ? 'borde' : op === 'Anticresis' ? 'punteado' : 'lleno', o.codigo === sel),
+        zIndexOffset: o.codigo === sel ? 1000 : 0, riseOnHover: true }).addTo(capa);
       m.bindTooltip('<b>' + esc(o.codigo) + '</b> · ' + esc(o['Tipo']) + ' en ' + esc(String(op || '').toLowerCase()) + '<br>' + esc(precio(o)));
       m.on('click', function () { if (!DB) ficha(o.codigo); });
       marcas[o.codigo] = m; pts.push([la, lo]);
@@ -472,7 +547,7 @@
     $('inmLista').innerHTML = l.length ? l.map(function (o) {
       var f = portada(o.codigo), c = COLOR[o['Tipo']] || '#888';
       return '<div class="inm-item' + (o.codigo === sel ? ' sel' : '') + '" data-cod="' + esc(o.codigo) + '">' +
-        (f ? '<img loading="lazy" src="' + esc(f.mini) + '" alt="">' : '<div class="sinfoto"></div>') +
+        (f ? '<img loading="lazy" src="' + esc(f.mini) + '" alt="">' : '<div class="sinfoto" title="Foto pendiente"><img src="img/isotipo.png" alt=""></div>') +
         '<div><span class="inm-chip" style="background:' + c + '">' + esc(o.codigo) + '</span><span class="inm-chip" style="background:#444">' + esc(o['Operación'] || '') + '</span>' +
         (o['Estado'] && o['Estado'] !== 'Disponible' ? '<span class="inm-chip claro">' + esc(o['Estado']) + '</span>' : '') +
         (o['Publicar'] === 'Sí' ? '<span class="inm-chip" style="background:#1a9e55">web</span>' : '') +
@@ -504,12 +579,14 @@
       (puedeEditar ? '<div class="inm-rapido">' +
         '<label>Estado<select data-rapido="Estado">' + opts(L_['Estado'], o['Estado'] || 'Disponible') + '</select></label>' +
         '<label>En la web<select data-rapido="Publicar">' + opts(['Sí', 'No'], o['Publicar'] || 'No') + '</select></label>' +
-        '<label style="grid-column:1/-1">Agente a cargo<select data-rapido="Asesor"><option value="">— sin asignar —</option>' + asesores.map(function (m) {
+        (r === 'admin' ? '<label style="grid-column:1/-1">Agente a cargo<select data-rapido="Asesor"><option value="">— sin asignar —</option>' + asesores.map(function (m) {
           return '<option value="' + esc(m.usuario) + '"' + (m.usuario === asel ? ' selected' : '') + '>' + esc((m.apodo ? m.apodo + ' — ' : '') + m.nombre) + '</option>';
-        }).join('') + '</select></label></div>' : '') +
+        }).join('') + '</select></label>' : '<p class="gris" style="grid-column:1/-1;margin:0">Agente a cargo: <b>' + esc(o['Asesor'] ? eq().nombreDe(o['Asesor']) : 'sin asignar') + '</b></p>') + '</div>' : '') +
       (o['Descripción'] ? '<p>' + esc(o['Descripción']) + '</p>' : '') +
       '<div class="inm-grupo"><h4 class="inm-h-fotos">Fotos y videos <span class="gris" style="text-transform:none;letter-spacing:0">· clic para ver en grande</span>' +
         (fs.some(function (f) { return f.desc !== 'Croquis'; }) ? '<button type="button" class="btn mini" id="inmGaleria">⛶ Galería</button>' : '') + '</h4>' +
+      (fs.some(function (f) { return f.desc !== 'Croquis'; }) ? '' :
+        '<div class="foto-pend"><img src="img/isotipo.png" alt=""><b>Foto pendiente</b><small>' + (puedeEditar ? 'Sube la primera foto con «+ Subir fotos»' : 'Este inmueble aún no tiene fotos') + '</small></div>') +
       '<div class="inm-fotos" id="inmFotos">' + fs.filter(function (f) { return f.desc !== 'Croquis'; }).map(function (f, i) {
         var esVideo = f.tipo === 'Video';
         return '<div class="inm-foto" data-id="' + esc(f.id) + '">' +
@@ -588,10 +665,16 @@
   });
   $('inmFicha').addEventListener('change', function (ev) {
     if (ev.target.id !== 'inmSubir' || !sel) return;
-    var cod = sel, files = Array.prototype.slice.call(ev.target.files || []), msg = $('inmSubiendo'), hechas = 0;
+    var cod = sel, files = Array.prototype.slice.call(ev.target.files || []), msg = $('inmSubiendo'), hechas = 0, fallas = [];
     if (!files.length) return;
     var siguiente = function () {
-      if (!files.length) { msg.textContent = ''; refichar(cod); eq().aviso(hechas + ' foto(s) subida(s) a ' + cod, 'ok'); return; }
+      if (!files.length) {
+        refichar(cod);
+        if (fallas.length) { msg.textContent = 'No se pudieron subir: ' + fallas.join(' · '); msg.className = 'msg error'; }
+        else msg.textContent = '';
+        eq().aviso(hechas + ' foto(s) subida(s) a ' + cod + (fallas.length ? ' · ' + fallas.length + ' con error' : ''), fallas.length ? 'error' : 'ok');
+        return;
+      }
       var f = files.shift();
       msg.textContent = 'Subiendo ' + (hechas + 1) + '… (' + f.name + ')'; msg.className = 'msg';
       reducir(f, 1600).then(function (b64) {
@@ -600,7 +683,7 @@
       }).then(function (r) {
         if (r.media) { D.fotos[cod] = (D.fotos[cod] || []).concat([r.media]); }
         hechas++; siguiente();
-      }).catch(function (e) { msg.textContent = 'No se pudo subir ' + f.name + ': ' + e.message; msg.className = 'msg error'; });
+      }).catch(function (e) { fallas.push(f.name + ' (' + e.message + ')'); siguiente(); });
     };
     siguiente();
   });
@@ -737,6 +820,12 @@
         m.on('drag', function (e) { DB.pts[i] = e.target.getLatLng(); poli.setLatLngs(DB.pts); lados(); });
         m.on('dragend', redibujar);
         m.on('contextmenu', function () { DB.pts.splice(i, 1); redibujar(); });
+        // en celular no hay clic derecho: al tocar una esquina sale «Quitar esta esquina»
+        m.on('click', function () {
+          var b = L.DomUtil.create('button', 'btn mini'); b.type = 'button'; b.textContent = 'Quitar esquina ' + (i + 1);
+          L.DomEvent.on(b, 'click', function (ev) { L.DomEvent.stop(ev); mapa.closePopup(); DB.pts.splice(i, 1); redibujar(); });
+          L.popup({ offset: [0, -8], closeButton: false }).setLatLng(m.getLatLng()).setContent(b).openOn(mapa);
+        });
         return m;
       });
       lados();
@@ -803,7 +892,7 @@
     DB.clic = function (ll) {
       terminarDibujo();
       if (mapa.getZoom() < 18) mapa.setView(ll, 19);
-      PIN = L.marker(ll).addTo(mapa);
+      PIN = L.marker(ll, { icon: pin('#E3141C', 'lleno', true), zIndexOffset: 2000 }).addTo(mapa);
       dibujar([], { paso: '<b>2.</b> (opcional) ', listo: 'Listo →', saltar: 'Sin forma →', alCancelar: quitarPin }, function (pts) {
         quitarPin();
         var extra = {}, centro = [ll.lat, ll.lng];
@@ -831,14 +920,17 @@
       }).catch(function () { return {}; }).then(function (d) { clearTimeout(t); return d; });
   }
 
-  ['inmOp', 'inmTipo', 'inmEstado', 'inmLegal', 'inmTxt'].forEach(function (id) { $(id).addEventListener('input', function () { sel = ''; cerrarFicha(); }); });
+  ['inmOp', 'inmTipo', 'inmEstado', 'inmLegal'].forEach(function (id) { $(id).addEventListener('input', function () { sel = ''; cerrarFicha(); }); });
+  var tBusca = 0;   // el buscador espera a que termines de escribir (no redibuja el mapa en cada letra)
+  $('inmTxt').addEventListener('input', function () { clearTimeout(tBusca); tBusca = setTimeout(function () { sel = ''; cerrarFicha(); }, 250); });
   // filtro «Según el PDU»: calcula una vez la zona de cada inmueble (lee las teselas) y luego filtra
+  var pduPedido = 0;   // solo vale la última elección del filtro
   $('inmPDUFiltro').addEventListener('change', function () {
-    var v = this.value; sel = '';
+    var v = this.value, n = ++pduPedido; sel = '';
     if (!v) { pduFiltro = ''; cerrarFicha(); return; }
     $('inmLista').innerHTML = '<p class="inm-vacio">Revisando cada inmueble en los planos del PDU…</p>';
-    cargarPDU().then(zonasInmuebles).then(function () { pduFiltro = v; cerrarFicha(); })
-      .catch(function () { eq().aviso('No se pudieron leer las capas del PDU', 'error'); pduFiltro = ''; cerrarFicha(); });
+    cargarPDU().then(zonasInmuebles).then(function () { if (n !== pduPedido) return; pduFiltro = v; cerrarFicha(); })
+      .catch(function () { if (n !== pduPedido) return; eq().aviso('No se pudieron leer las capas del PDU', 'error'); pduFiltro = ''; $('inmPDUFiltro').value = ''; cerrarFicha(); });
   });
   $('inmLista').addEventListener('click', function (ev) { var it = ev.target.closest('.inm-item'); if (it) ficha(it.dataset.cod); });
   $('inmNuevo').addEventListener('click', nuevo);
@@ -987,6 +1079,7 @@
     pdu: datosPDU,
     reset: function () {   // al cerrar sesión: nada de la sesión anterior queda en memoria ni en pantalla
       cerrarGaleria(); ampliar(false); terminarDibujo(); quitarPin();
+      GEN++; cargando = false; pduPedido++;
       D = null; sel = ''; esperan = []; marcas = {}; ZONAS = {}; pduFiltro = ''; if ($('inmPDUFiltro')) $('inmPDUFiltro').value = '';
       if (capa) capa.clearLayers();
       $('inmFicha').innerHTML = ''; $('inmFicha').hidden = true; $('inmLista').hidden = false; $('inmLista').innerHTML = ''; $('inmCuenta').textContent = '';

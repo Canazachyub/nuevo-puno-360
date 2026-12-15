@@ -8,7 +8,10 @@
   'use strict';
   var API_PROD = 'https://script.google.com/macros/s/AKfycbyHvnMwj1FkK6VVL5CaveDeOQh58pw8RivU3ea387KQQ0_vl5hRPaXA2Rha5ZwqUjofAw/exec';
   var params = new URLSearchParams(location.search);
-  var API = params.get('api') || API_PROD;
+  // ?api= solo en una copia local (simulador). Publicado SIEMPRE va a producción: un enlace con ?api=<otro servidor>
+  // no puede robar contraseñas.
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var API = (LOCAL && params.get('api')) || API_PROD;
   var CLAVE_SES = 'casaperu_equipo_ses';
   var CADA = 60 * 1000;            // tareas, equipo y KPIs (respeta los límites del backend: 60 llamadas / 10 min por acción)
   var CADA_LENTO = 5 * 60 * 1000;  // clientes y lotes (límite 20 / 10 min)
@@ -17,7 +20,7 @@
   var ETQ_LOTE = { disponible: 'Disponible', separado: 'Separado', vendido: 'Vendido', cuotas: 'A cuotas', nodisponible: 'No disponible' };
 
   var S = { ses: null, equipo: [], acts: [], opciones: {}, resumen: null, clientes: null, lotes: null, vista: 'inicio',
-            tLento: 0, timer: 0, idemAsignar: '', editando: null };
+            tLento: 0, timer: 0, idemAsignar: '', editando: null, gen: 0 };
   var $ = function (id) { return document.getElementById(id); };
 
   // ───────────── utilidades ─────────────
@@ -42,9 +45,11 @@
   function api(accion, datos) {
     var cuerpo = Object.assign({ accion: accion, desde: 'panel' }, datos || {});
     if (S.ses && accion !== 'login') cuerpo.token = S.ses.token;
+    var gen = S.gen;
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo), redirect: 'follow' })
       .then(function (r) { if (!r.ok) throw new Error('El servidor respondió ' + r.status); return r.json(); })
       .then(function (j) {
+        if (gen !== S.gen) return new Promise(function () {});        // respuesta de una sesión ya cerrada: se descarta
         if (j && j.ok === false && /Sesión vencida|se cerró tu sesión/.test(j.error || '')) { cerrarSesion(j.error); throw new Error(j.error); }
         return j;
       });
@@ -58,7 +63,10 @@
   // ───────────── sesión ─────────────
   function guardarSesion(s) { S.ses = s; if (s) sessionStorage.setItem(CLAVE_SES, JSON.stringify(s)); else sessionStorage.removeItem(CLAVE_SES); }
   function cerrarSesion(motivo) {
+    S.gen++;                                                          // invalida las respuestas que aún estén en camino
     clearInterval(S.timer); S.timer = 0;
+    if ($('dlgTarea').open) $('dlgTarea').close();
+    S.editando = null;
     cerrarCajon(true);
     if (window.NP_INM && window.NP_INM.reset) window.NP_INM.reset();
     guardarSesion(null);
@@ -77,6 +85,7 @@
     // (el servidor igual filtra: cada agente solo recibe sus tareas y los datos privados de lo suyo)
     var admin = s.rol === 'admin';
     document.body.classList.toggle('rol-admin', admin);
+    document.body.classList.toggle('rol-campo', s.rol === 'campo');   // campo no asigna tareas (el servidor lo rechaza)
     document.querySelectorAll('.pestana').forEach(function (b) { b.hidden = !admin && (b.dataset.vista === 'equipo' || b.dataset.vista === 'clientes'); });
     document.querySelectorAll('[data-atajo="cliente"]').forEach(function (b) { b.hidden = !admin && s.rol !== 'asesor'; });
     cambiarVista(!admin && (S.vista === 'equipo' || S.vista === 'clientes') ? 'inicio' : S.vista);
