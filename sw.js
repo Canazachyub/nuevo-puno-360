@@ -39,6 +39,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var u = new URL(req.url);
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;   // en local (editor) siempre red
   if (u.origin === location.origin) {
     if (req.mode === 'navigate') return e.respondWith(redPrimero(req));
     if (/\/(tiles|vendor)\//.test(u.pathname) || /[?&]v=\d/.test(u.search)) return e.respondWith(cachePrimero(req));

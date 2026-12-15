@@ -3,7 +3,14 @@
    Datos en vivo desde Apps Script (estados, precios, fotos); el equipo entra con usuario y contraseña. */
 (function () {
   'use strict';
-  var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, PUNTOS = window.NP_PUNTOS || [], GAL = window.NP_GALERIAS || {}, PORTAL = window.NP_PORTAL;
+  var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, GAL = window.NP_GALERIAS || {};
+  // capa de edición (js/edicion.js, la escriben el editor y el MCP plano-360): elementos nuevos y cosas ocultas
+  var ED = window.NP_EDICION || { elementos: [], ocultos: [] }, OCULTO = {};
+  (ED.ocultos || []).forEach(function (k) { OCULTO[k] = 1; });
+  var PUNTOS = (window.NP_PUNTOS || []).filter(function (p) { return !OCULTO['poi:' + p.id]; })
+    .concat((ED.elementos || []).filter(function (e) { return e.tipo === 'marcador'; })
+      .map(function (e) { return { id: e.id, nombre: e.texto, icono: e.icono || 'ubicacion', x: e.x, y: e.y }; }));
+  var PORTAL = OCULTO.portal ? null : window.NP_PORTAL;
   // px CSS por metro del plano. En PC 6; en celulares (pantallas densas, dpr 2–4) el plano 3D medía
   // 7145 px × dpr y superaba la textura máxima de la GPU del móvil: se cortaba, parpadeaba o no cargaba.
   // Se limita a ~7 px de pantalla reales por metro (lo mismo que se ve en «modo escritorio»).
@@ -31,6 +38,7 @@
   Object.keys(PLANO.manzanas).sort().forEach(function (mz) {
     var lotes = PLANO.manzanas[mz].lotes;
     Object.keys(lotes).sort().forEach(function (n) {
+      if (OCULTO['lote:' + mz + '-' + n]) return;
       var L = lotes[n], cx = 0, cy = 0;
       L.p.forEach(function (q) { cx += q[0]; cy += q[1]; });
       var o = { id: mz + '-' + n, mz: mz, n: n, p: L.p, a: L.a, l: L.l, cx: cx / L.p.length, cy: cy / L.p.length };
@@ -198,14 +206,37 @@
       t.textContent = L.n; textos.push({ t: t, x: L.cx, y: -L.cy, ang: ang, lote: true });
     });
     Object.keys(PLANO.manzanas).forEach(function (mz) {
+      if (OCULTO['mz:' + mz]) return;
       var c = PLANO.manzanas[mz].c, g = el('g', { class: 'mz', 'data-mz': mz }, gt);
       el('circle', { cx: c[0], cy: -c[1], r: 5.8 }, g);
       var t = el('text', { x: c[0], y: -c[1] + 0.2 }, g); t.textContent = mz;
       textos.push({ t: t, x: c[0], y: -c[1], ang: 0, lote: false });
     });
     g0.setAttribute('opacity', CFG.opacidadPlano);
+    dibujarEdicion(svg);
     svg._textos = textos;
     return svg;
+  }
+
+  // elementos agregados con el editor / MCP: líneas, áreas y textos pintados sobre el suelo
+  function dibujarEdicion(svg) {
+    var g = el('g', { class: 'capa-edicion' }, svg);
+    (ED.elementos || []).forEach(function (e) {
+      var c = e.color || '#E3141C';
+      if (e.tipo === 'linea') {
+        var w = +e.grosor || 1.2, at = { points: puntos(e.puntos), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+        if (e.discontinua) at['stroke-dasharray'] = (w * 3) + ' ' + (w * 2.2);
+        el('polyline', at, g);
+      } else if (e.tipo === 'area') {
+        el('polygon', { points: puntos(e.puntos), fill: c, 'fill-opacity': e.opacidad == null ? 0.45 : e.opacidad,
+          stroke: e.borde || c, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }, g);
+      } else if (e.tipo === 'texto') {
+        var tam = +e.tam || 6, t = el('text', { x: e.x, y: -e.y, 'font-size': tam, fill: c, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+          'font-weight': 800, 'font-family': 'Montserrat, Arial, sans-serif', stroke: 'rgba(0,0,0,.55)', 'stroke-width': tam * 0.07, 'paint-order': 'stroke',
+          transform: 'rotate(' + (-(+e.rot || 0)) + ' ' + e.x + ' ' + (-e.y) + ')' }, g);
+        t.textContent = e.texto;
+      }
+    });
   }
 
   // ── galería del espacio público: vuelo de dron (Drive) + fotos del render + el plano. Todo fiel al plano, sin personas ──
@@ -326,8 +357,8 @@
       o.vista.addEventListener('change', girar); o.extras.push({ ubicar: girar });
     });
     // nombre de la vía: cartel recostado sobre el terreno, anclado a la vía y girado según cómo se ve la vía en pantalla
-    (window.NP_VIAS || []).forEach(function (V) {
-      if (!V.ancla) return;
+    (window.NP_VIAS || []).forEach(function (V, iv) {
+      if (!V.ancla || OCULTO['via:' + iv]) return;
       var KV = 3, c = document.createElement('div'); c.className = 'via-ancla';
       c.innerHTML = '<div class="via-cartel" style="font-size:' + (V.alto * KV) + 'px">' +
         (V.lineas || [V.nombre]).map(function (t, j) { return '<span' + (j ? ' class="l2"' : '') + '>' + t + '</span>'; }).join('') + '</div>';
