@@ -8,7 +8,7 @@
   <link rel="icon" href="img/isotipo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/equipo.css?v=3">
+  <link rel="stylesheet" href="css/equipo.css?v=20">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -27,33 +27,52 @@
   </section>
 
   <section id="panel" class="panel" hidden>
-    <header class="barra">
-      <img src="img/logo-casaperu-blanco.png" alt="CASAPERU" class="logo">
-      <h1>Panel del equipo</h1>
+    <aside class="lateral">
+      <div class="lat-marca"><img src="img/logo-casaperu-blanco.png" alt="CASAPERU"><span>Panel del equipo</span></div>
       <nav class="pestanas" role="tablist">
-        <button class="pestana activa" data-vista="tablero" role="tab">Tareas</button>
-        <button class="pestana" data-vista="equipo" role="tab">Equipo</button>
-        <button class="pestana" data-vista="clientes" role="tab">Clientes</button>
-        <button class="pestana" data-vista="lotes" role="tab">Lotes</button>
-        <button class="pestana" data-vista="inmuebles" role="tab">Inmuebles</button>
+        <button class="pestana activa" data-vista="inicio" role="tab"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Inicio</span></button>
+        <button class="pestana" data-vista="tablero" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg><span>Tareas</span></button>
+        <button class="pestana" data-vista="inmuebles" role="tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Inmuebles</span></button>
+        <button class="pestana" data-vista="lotes" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Lotes</span></button>
+        <button class="pestana" data-vista="clientes" role="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Clientes</span></button>
+        <button class="pestana" data-vista="equipo" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Equipo</span></button>
       </nav>
-      <div class="usuario">
-        <span id="quien"></span>
-        <span id="actualizado" class="mini"></span>
-        <button id="btnRefrescar" class="btn claro" title="Actualizar ahora">Actualizar</button>
-        <button id="btnSalir" class="btn claro">Salir</button>
-      </div>
-    </header>
+      <a class="lat-360" href="./"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Ver el recorrido 360</span></a>
+    </aside>
 
-    <p id="aviso" class="aviso" role="status" hidden></p>
+    <div class="principal">
+      <header class="barra">
+        <h1 id="tituloVista">Inicio</h1>
+        <div class="usuario">
+          <span id="actualizado" class="mini"></span>
+          <button id="btnRefrescar" class="btn icono" title="Actualizar ahora"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+          <span class="yo"><span id="yoAvatar" class="avatar"></span><span id="quien"></span></span>
+          <button id="btnSalir" class="btn">Salir</button>
+        </div>
+      </header>
 
-    <section class="kpis" id="kpis"></section>
+      <p id="aviso" class="aviso" role="status" hidden></p>
+
+      <!-- INICIO -->
+      <section class="vista" id="vista-inicio">
+        <section class="kpis" id="kpis"></section>
+        <div class="atajos">
+          <button class="btn primario" data-atajo="tarea">+ Nueva tarea</button>
+          <button class="btn" data-atajo="inmueble">+ Nuevo inmueble</button>
+          <button class="btn solo-admin-o-asesor" data-atajo="cliente">+ Nuevo cliente</button>
+        </div>
+        <div class="inicio-grid">
+          <div class="caja"><h2>Para hoy y atrasadas</h2><div id="inicioTareas" class="lista-simple"></div></div>
+          <div class="caja"><h2>Separaciones por vencer</h2><div id="inicioSep" class="lista-simple"></div></div>
+          <div class="caja"><h2>Últimos inmuebles</h2><div id="inicioInm" class="lista-simple"></div></div>
+        </div>
+      </section>
 
     <!-- TAREAS -->
     <section class="vista" id="vista-tablero">
       <div class="dos-col">
-        <form id="formAsignar" class="caja asignar">
-          <h2>Asignar tarea</h2>
+        <form id="formAsignar" class="caja asignar" hidden>
+          <h2>Nueva tarea <button type="button" class="btn icono" id="btnCerrarAsignar" aria-label="Cerrar">✕</button></h2>
           <label>Responsable<select id="asResponsable" required></select></label>
           <div class="fila2">
             <label>Tipo<select id="asTipo"></select></label>
@@ -75,7 +94,8 @@
 
         <div class="caja tablero-caja">
           <div class="tablero-cab">
-            <h2>Tablero de tareas</h2>
+            <h2>Tablero</h2>
+            <button type="button" class="btn primario" id="btnNuevaTarea">+ Nueva tarea</button>
             <label class="filtro">Agente<select id="filtroAgente"><option value="">Todos</option></select></label>
             <label class="filtro">Buscar<input id="filtroTexto" placeholder="título, lote, cliente…"></label>
             <label class="filtro chk"><input type="checkbox" id="filtroAsignadas"> Solo asignadas por otra persona</label>
@@ -89,6 +109,7 @@
     <section class="vista" id="vista-equipo" hidden>
       <div class="caja">
         <h2>Equipo y carga de trabajo</h2>
+        <p class="sub">Clic en una persona para editar sus datos.</p>
         <div class="tabla-scroll"><table class="tabla" id="tablaEquipo"></table></div>
       </div>
       <form id="formMiembro" class="caja miembro">
@@ -110,6 +131,7 @@
       <div class="caja">
         <div class="tablero-cab">
           <h2>Clientes</h2>
+          <button type="button" class="btn primario" id="btnNuevoCliente">+ Nuevo cliente</button>
           <label class="filtro">Etapa<select id="filtroEtapa"><option value="">Todas</option></select></label>
           <label class="filtro">Agente<select id="filtroCliAgente"><option value="">Todos</option></select></label>
           <label class="filtro">Buscar<input id="filtroCli" placeholder="nombre, DNI, celular, lote"></label>
@@ -124,6 +146,7 @@
       <div class="caja">
         <div class="tablero-cab">
           <h2>Lotes</h2>
+          <span class="pista">Clic en un lote para editarlo</span>
           <label class="filtro">Estado<select id="filtroLote">
             <option value="ocupados">Separados, vendidos y a cuotas</option>
             <option value="separado">Separados</option><option value="vendido">Vendidos</option><option value="cuotas">A cuotas</option>
@@ -141,6 +164,7 @@
       <div class="caja">
         <div class="tablero-cab">
           <h2>Inmuebles <span id="inmCuenta" class="gris"></span></h2>
+          <button type="button" class="btn primario" id="inmNuevo">+ Nuevo inmueble</button>
           <label class="filtro">Operación<select id="inmOp"><option value="">Todas</option><option>Venta</option><option>Alquiler</option><option>Anticresis</option></select></label>
           <label class="filtro">Tipo<select id="inmTipo"><option value="">Todos</option></select></label>
           <label class="filtro">Estado<select id="inmEstado"><option value="">Todos</option><option>Disponible</option><option>Separado</option><option>Vendido</option><option>Alquilado</option><option>No disponible</option></select></label>
@@ -149,7 +173,7 @@
         </div>
         <div id="inmLeyenda" class="inm-leyenda"></div>
         <div class="inm-grid">
-          <div id="inmMapa" class="inm-mapa"></div>
+          <div class="inm-mapa-caja"><div id="inmMapa" class="inm-mapa"></div><div id="inmDibujo" class="inm-dibujo" hidden></div><div id="inmLeyPDU" class="inm-ley-pdu" hidden></div></div>
           <div class="inm-lado">
             <div id="inmLista" class="inm-lista"></div>
             <div id="inmFicha" class="inm-ficha" hidden></div>
@@ -157,7 +181,25 @@
         </div>
       </div>
     </section>
+    </div>
   </section>
+
+  <!-- Cajón lateral para editar / crear (lotes, inmuebles, clientes, cuentas) -->
+  <div id="velo" class="velo" hidden></div>
+  <aside id="cajon" class="cajon" hidden aria-modal="true" role="dialog">
+    <form id="formCajon" novalidate>
+      <header class="cajon-cab">
+        <div><h2 id="cajonTitulo"></h2><p id="cajonSub" class="sub"></p></div>
+        <button type="button" class="btn icono" id="cajonCerrar" aria-label="Cerrar">✕</button>
+      </header>
+      <div id="cajonCuerpo" class="cajon-cuerpo"></div>
+      <footer class="cajon-pie">
+        <p id="cajonMsg" class="msg" role="status"></p>
+        <button type="button" class="btn" id="cajonCancelar">Cancelar</button>
+        <button type="submit" class="btn primario" id="cajonGuardar">Guardar</button>
+      </footer>
+    </form>
+  </aside>
 
   <!-- Editar / reasignar / cerrar una tarea -->
   <dialog id="dlgTarea" class="dialogo">
@@ -184,8 +226,11 @@
     </form>
   </dialog>
 
-  <script src="js/equipo.js?v=5"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="js/inmuebles-panel.js?v=3"></script>
+  <script src="js/equipo.js?v=19"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script defer src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+  <script defer src="js/inmuebles-panel.js?v=20"></script>
 </body>
 </html>
