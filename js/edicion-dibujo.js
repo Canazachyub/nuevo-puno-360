@@ -7,10 +7,11 @@
   function pts(p) { return p.map(function (q) { return (+q[0]).toFixed(2) + ',' + (-q[1]).toFixed(2); }).join(' '); }
 
   // pista: asfalto con bordes blancos y línea central discontinua; puede desvanecerse en la punta
-  function pista(e, g, defs) {
-    var w = +e.ancho || 12, p = e.puntos, grupo = el('g', {}, g);
-    if (e.desvanecer !== false && p.length >= 2) {
-      var id = 'npf' + (++cuenta), a = p[p.length - 2], b = p[p.length - 1];
+  function pista(e, g, defs, opc) {
+    var w = +e.ancho || 12, p = e.puntos, grupo = el('g', {}, g), dv = e.desvanecer;
+    if (dv === true || dv == null) dv = 'fin'; else if (dv === false) dv = 'no';
+    if (dv !== 'no' && p.length >= 2) {
+      var id = 'npf' + (++cuenta), a = dv === 'inicio' ? p[1] : p[p.length - 2], b = dv === 'inicio' ? p[0] : p[p.length - 1];
       var largo = Math.hypot(b[0] - a[0], b[1] - a[1]), f = Math.min(0.9, Math.max(0.35, 60 / (largo || 1)));
       var ini = [b[0] - (b[0] - a[0]) * f, b[1] - (b[1] - a[1]) * f];
       var gr = el('linearGradient', { id: id + 'g', gradientUnits: 'userSpaceOnUse', x1: ini[0], y1: -ini[1], x2: b[0], y2: -b[1] }, defs);
@@ -21,6 +22,18 @@
       var m = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: bx, y: by, width: bw, height: bh }, defs);
       el('rect', { x: bx, y: by, width: bw, height: bh, fill: 'url(#' + id + 'g)' }, m);
       grupo.setAttribute('mask', 'url(#' + id + ')');
+    }
+    if (e.textura && e.textura.src) {         // aspecto copiado de un tramo del plano oficial, repetido a lo largo
+      var T = e.textura, pid = 'npt' + (++cuenta), lt = T.largo * w / T.ancho;
+      var pat = el('pattern', { id: pid, patternUnits: 'userSpaceOnUse', x: 0, y: -w / 2, width: lt, height: w }, defs);
+      el('image', { href: (opc.prefijo || '') + T.src, x: 0, y: 0, width: lt, height: w, preserveAspectRatio: 'none' }, pat);
+      for (var i = 0; i + 1 < p.length; i++) {
+        var u = p[i], v = p[i + 1], L = Math.hypot(v[0] - u[0], v[1] - u[1]), ang = Math.atan2(-(v[1] - u[1]), v[0] - u[0]) * 180 / Math.PI;
+        var e0 = i > 0 ? w / 2 : 0, e1 = i + 2 < p.length ? w / 2 : 0;     // solapa en los quiebres para no dejar huecos
+        var gs = el('g', { transform: 'translate(' + (+u[0]).toFixed(2) + ' ' + (-u[1]).toFixed(2) + ') rotate(' + ang.toFixed(3) + ')' }, grupo);
+        el('rect', { x: -e0, y: -w / 2, width: L + e0 + e1, height: w, fill: 'url(#' + pid + ')' }, gs);
+      }
+      return grupo;
     }
     var base = { points: pts(p), fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'butt' };
     if (e.bordes !== false) el('polyline', Object.assign({}, base, { stroke: '#f2f2f2', 'stroke-width': w }), grupo);
@@ -54,7 +67,7 @@
     var orden = { pista: 0, area: 1, imagen: 2, hilera: 2, linea: 3, texto: 4, marcador: 5 };
     (ED.elementos || []).filter(function (e) { return e.visible !== false || opc.editor; }).slice().sort(function (a, b) { return orden[a.tipo] - orden[b.tipo]; }).forEach(function (e) {
       var c = e.color || '#E3141C', n = null;
-      if (e.tipo === 'pista') n = pista(e, g, defs);
+      if (e.tipo === 'pista') n = pista(e, g, defs, opc);
       else if (e.tipo === 'linea') {
         var w = +e.grosor || 1.2, at = { points: pts(e.puntos), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
         if (e.discontinua) at['stroke-dasharray'] = (w * 3) + ' ' + (w * 2.2);
