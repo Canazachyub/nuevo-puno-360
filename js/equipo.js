@@ -63,7 +63,7 @@
     ['kpis', 'tablero', 'tablaEquipo', 'tablaClientes', 'tablaLotes', 'etapas', 'barraLotes'].forEach(function (id) { $(id).innerHTML = ''; });
     $('panel').hidden = true; $('ingreso').hidden = false;
     var e = $('errIngreso'); if (motivo) { e.textContent = motivo; e.hidden = false; } else e.hidden = true;
-    $('inClave').value = ''; $('inUsuario').focus();
+    $('inClave').value = ''; $('inClave').type = 'password'; $('verClave').classList.remove('visible'); $('inUsuario').focus();
   }
   function entrar(s) {
     guardarSesion(s);
@@ -93,6 +93,13 @@
       })
       .catch(function (err) { e.textContent = err.message === 'Failed to fetch' ? 'Sin conexión con el servidor' : err.message; e.hidden = false; })
       .then(function () { b.disabled = false; b.textContent = 'Ingresar'; });
+  });
+  $('verClave').addEventListener('click', function () {   // ojito: mostrar / ocultar la contraseña
+    var c = $('inClave'), ver = c.type === 'password';
+    c.type = ver ? 'text' : 'password';
+    this.classList.toggle('visible', ver);
+    this.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); this.title = this.getAttribute('aria-label');
+    c.focus();
   });
   $('btnSalir').addEventListener('click', function () {
     var t = S.ses && S.ses.token;

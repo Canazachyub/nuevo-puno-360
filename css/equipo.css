@@ -178,3 +178,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(227,20,28,.3
 .inm-grupo dt { color: var(--gris); } .inm-grupo dd { margin: 0; font-weight: 700; }
 .inm-vacio { padding: 30px; text-align: center; color: var(--gris); }
 @media (max-width: 1000px) { .inm-grid { grid-template-columns: 1fr; } .inm-mapa, .inm-lado { height: 420px; } }
+
+/* ojito para ver la contraseña */
+.campo-clave { position: relative; display: block; }
+.campo-clave input { padding-right: 48px !important; width: 100%; box-sizing: border-box; }
+.ver-clave { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: none; color: #8a8a90; cursor: pointer; }
+.ver-clave:hover { background: #f3f1f2; color: #E3141C; }
+.ver-clave svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ver-clave .tachado { display: none; }
+.ver-clave.visible { color: #E3141C; }
+.ver-clave.visible .tachado { display: inline; }

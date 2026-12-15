@@ -8,7 +8,7 @@
   <link rel="icon" href="img/isotipo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/equipo.css?v=2">
+  <link rel="stylesheet" href="css/equipo.css?v=3">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -19,7 +19,7 @@
       <h1>Panel del equipo</h1>
       <p class="sub">Ingresa con tu usuario y contraseña (administrador o agente).</p>
       <label>Usuario<input id="inUsuario" name="usuario" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
-      <label>Contraseña<input id="inClave" name="clave" type="password" autocomplete="current-password" required></label>
+      <label>Contraseña<span class="campo-clave"><input id="inClave" name="clave" type="password" autocomplete="current-password" required><button type="button" id="verClave" class="ver-clave" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tachado" d="M4 4l16 16"/></svg></button></span></label>
       <button id="btnIngresar" type="submit" class="btn primario">Ingresar</button>
       <p id="errIngreso" class="error" role="alert" hidden></p>
       <p id="apiAviso" class="api-aviso" hidden></p>
@@ -184,7 +184,7 @@
     </form>
   </dialog>
 
-  <script src="js/equipo.js?v=4"></script>
+  <script src="js/equipo.js?v=5"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/inmuebles-panel.js?v=3"></script>
 </body>
