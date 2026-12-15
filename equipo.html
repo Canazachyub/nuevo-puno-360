@@ -8,7 +8,8 @@
   <link rel="icon" href="img/isotipo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/equipo.css?v=1">
+  <link rel="stylesheet" href="css/equipo.css?v=2">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
   <!-- Ingreso: nada del equipo se pide ni se muestra sin sesión -->
@@ -34,6 +35,7 @@
         <button class="pestana" data-vista="equipo" role="tab">Equipo</button>
         <button class="pestana" data-vista="clientes" role="tab">Clientes</button>
         <button class="pestana" data-vista="lotes" role="tab">Lotes</button>
+        <button class="pestana" data-vista="inmuebles" role="tab">Inmuebles</button>
       </nav>
       <div class="usuario">
         <span id="quien"></span>
@@ -133,6 +135,28 @@
         <div class="tabla-scroll"><table class="tabla" id="tablaLotes"></table></div>
       </div>
     </section>
+
+    <!-- INMUEBLES (terrenos, casas, deptos, cuartos, tiendas…) -->
+    <section class="vista" id="vista-inmuebles" hidden>
+      <div class="caja">
+        <div class="tablero-cab">
+          <h2>Inmuebles <span id="inmCuenta" class="gris"></span></h2>
+          <label class="filtro">Operación<select id="inmOp"><option value="">Todas</option><option>Venta</option><option>Alquiler</option><option>Anticresis</option></select></label>
+          <label class="filtro">Tipo<select id="inmTipo"><option value="">Todos</option></select></label>
+          <label class="filtro">Estado<select id="inmEstado"><option value="">Todos</option><option>Disponible</option><option>Separado</option><option>Vendido</option><option>Alquilado</option><option>No disponible</option></select></label>
+          <label class="filtro">Legal<select id="inmLegal"><option value="">Todos</option><option>🟢 En regla</option><option>🟡 Por revisar</option><option>🔴 Con problemas</option><option>⚪ Sin revisar</option></select></label>
+          <label class="filtro">Buscar<input id="inmTxt" placeholder="código, dirección, agente"></label>
+        </div>
+        <div id="inmLeyenda" class="inm-leyenda"></div>
+        <div class="inm-grid">
+          <div id="inmMapa" class="inm-mapa"></div>
+          <div class="inm-lado">
+            <div id="inmLista" class="inm-lista"></div>
+            <div id="inmFicha" class="inm-ficha" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </section>
 
   <!-- Editar / reasignar / cerrar una tarea -->
@@ -160,6 +184,8 @@
     </form>
   </dialog>
 
-  <script src="js/equipo.js?v=1"></script>
+  <script src="js/equipo.js?v=4"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/inmuebles-panel.js?v=3"></script>
 </body>
 </html>

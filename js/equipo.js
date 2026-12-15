@@ -1,4 +1,4 @@
-/* CASAPERU · Panel del equipo (PC del administrador)
+/* CASAPERU · Panel del equipo (PC: administrador y agentes; cada rol ve lo suyo)
  * Habla con el mismo backend de Apps Script que la app (acciones: login, equipo, resumen, actividades, asignarTarea,
  * actualizarTarea, guardarMiembro, clientes, privado, salir). Contrato: app/API.md.
  * Pruebas locales: equipo.html?api=http://localhost:8361 (simulador herramientas/simular_appscript.py).
@@ -69,6 +69,12 @@
     guardarSesion(s);
     $('ingreso').hidden = true; $('panel').hidden = false;
     $('quien').textContent = (s.apodo || s.nombre) + ' · ' + s.rol;
+    // agentes (asesor / campo): Tareas propias, Lotes e Inmuebles. Equipo y Clientes son del administrador.
+    // (el servidor igual filtra: cada agente solo recibe sus tareas y los datos privados de lo suyo)
+    var admin = s.rol === 'admin';
+    document.body.classList.toggle('rol-admin', admin);
+    document.querySelectorAll('.pestana').forEach(function (b) { b.hidden = !admin && (b.dataset.vista === 'equipo' || b.dataset.vista === 'clientes'); });
+    if (!admin && (S.vista === 'equipo' || S.vista === 'clientes')) cambiarVista('tablero');
     $('asFecha').value = hoy();
     S.idemAsignar = uuid();
     refrescar(true);
@@ -83,10 +89,6 @@
     api('login', { usuario: $('inUsuario').value.trim(), clave: $('inClave').value })
       .then(function (r) {
         if (!r.ok) throw new Error(r.error || 'No se pudo ingresar');
-        if (r.rol !== 'admin') {   // el panel es del administrador: cierra esa sesión en el servidor
-          fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'salir', token: r.token }) }).catch(function () {});
-          throw new Error('Este panel es solo para administradores. Usa la app CASAPERU Equipo.');
-        }
         entrar({ token: r.token, usuario: r.usuario, nombre: r.nombre, apodo: r.apodo || '', rol: r.rol });
       })
       .catch(function (err) { e.textContent = err.message === 'Failed to fetch' ? 'Sin conexión con el servidor' : err.message; e.hidden = false; })
@@ -135,6 +137,7 @@
              ['Clientes nuevos', c.nuevosMes || 0, (c.nuevos7d || 0) + ' en 7 días', ''], ['Clientes activos', c.activos || 0, (c.total || 0) + ' en total', ''],
              ['Lotes disponibles', l.disponible, r.lotes.total + ' lotes', 'disp'], ['Separados', l.separado, r.lotes.separacionesVencidas + ' vencidas', r.lotes.separacionesVencidas ? 'alerta' : 'sep'],
              ['Vendidos / cuotas', l.vendido + l.cuotas, l.cuotas + ' a cuotas', 'vend'], ['Cobrado del mes', soles(r.cobradoMes), 'pagos registrados', 'ok']];
+    if (!S.ses || S.ses.rol !== 'admin') k = k.filter(function (x) { return !/^(Cobrado|Clientes)/.test(x[0]); });
     $('kpis').innerHTML = k.map(function (x) {
       return '<div class="kpi ' + x[3] + '"><span class="kpi-t">' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>';
     }).join('');
@@ -142,7 +145,12 @@
 
   // ───────────── selects que dependen del equipo ─────────────
   function opcionesEquipo(soloActivos) {
-    return S.equipo.filter(function (m) { return !soloActivos || m.activo; }).map(function (m) {
+    var yo = S.ses || {};
+    return S.equipo.filter(function (m) {
+      if (soloActivos && m.activo === false) return false;   // la lista reducida de un agente ya viene solo con activos (sin el campo)
+      if (!soloActivos || yo.rol === 'admin') return true;
+      return m.usuario === yo.usuario || (yo.rol === 'asesor' && m.rol === 'campo');   // a quién puede asignar (igual que el servidor)
+    }).map(function (m) {
       return '<option value="' + esc(m.usuario) + '">' + esc((m.apodo ? m.apodo + ' — ' : '') + m.nombre + ' (' + m.rol + ')') + '</option>';
     }).join('');
   }
@@ -384,11 +392,14 @@
     document.querySelectorAll('.vista').forEach(function (s) { s.hidden = s.id !== 'vista-' + v; });
     if (v === 'clientes' && !S.clientes) cargarClientes().catch(function (e) { aviso(e.message, 'error'); });
     if (v === 'lotes' && !S.lotes) cargarLotes().catch(function (e) { aviso(e.message, 'error'); });
+    if (v === 'inmuebles' && window.NP_INM) window.NP_INM.abrir();
   }
+  // para js/inmuebles-panel.js (mapa de inmuebles)
+  window.NP_EQ = { api: api, aviso: aviso, esc: esc, nombreDe: function (u) { return nombreDe(u); } };
   document.querySelectorAll('.pestana').forEach(function (b) { b.addEventListener('click', function () { cambiarVista(b.dataset.vista); }); });
 
   // ───────────── arranque ─────────────
   if (API !== API_PROD) { var av = $('apiAviso'); av.textContent = 'Servidor de pruebas: ' + API; av.hidden = false; }
-  try { var previa = JSON.parse(sessionStorage.getItem(CLAVE_SES) || 'null'); if (previa && previa.token && previa.rol === 'admin') entrar(previa); } catch (x) { guardarSesion(null); }
+  try { var previa = JSON.parse(sessionStorage.getItem(CLAVE_SES) || 'null'); if (previa && previa.token && previa.rol) entrar(previa); } catch (x) { guardarSesion(null); }
   if (!S.ses) $('inUsuario').focus();
 })();
