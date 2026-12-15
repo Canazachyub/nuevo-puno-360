@@ -58,17 +58,49 @@ body.con-panel #beneficios, body.con-panel #promo { display: none; }
 
 /* ── menú ── */
 #menu {
-  position: absolute; top: 66px; left: 12px; z-index: 30; width: 260px; padding: 6px;
-  background: #fff; border-radius: 8px; box-shadow: 0 12px 34px rgba(0,0,0,.35);
+  position: absolute; top: 66px; left: 12px; z-index: 30; width: 318px; max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 84px); overflow-y: auto; padding: 0 0 12px;
+  background: #fff; border-radius: 20px; box-shadow: 0 18px 50px rgba(0,0,0,.38), 0 0 0 1px rgba(0,0,0,.04);
+  transform-origin: top left; animation: menuEntra .18s ease-out;
 }
-#menu button {
-  display: flex; gap: 10px; align-items: center; width: 100%; padding: 11px 10px; border: 0;
-  background: none; text-align: left; font-weight: 500; border-radius: 6px;
+#menu[hidden] { display: none; }
+@keyframes menuEntra { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+#menu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#menu .m-cab {
+  display: grid; gap: 2px; padding: 16px 18px 14px; color: #fff; border-radius: 20px 20px 0 0;
+  background: linear-gradient(135deg, var(--rojo), var(--vino)); border-bottom: 3px solid var(--oro);
 }
-#menu button:hover { background: #f4f4f6; }
-#menu button span { width: 18px; color: var(--rojo); font-weight: 900; text-align: center; }
-#menu hr { border: 0; border-top: 1px solid var(--borde); margin: 4px 6px; }
-.fila-opacidad { display: grid; gap: 4px; padding: 8px 10px 6px; font-size: 12px; color: var(--gris); }
+#menu .m-cab b { font-weight: 900; font-size: 16px; letter-spacing: -.01em; }
+#menu .m-cab small { font-size: 12px; opacity: .85; }
+#menu .m-tit { margin: 14px 18px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+#menu .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
+#menu .m-grid button {
+  display: grid; justify-items: start; gap: 8px; padding: 12px; border: 0; border-radius: 14px;
+  background: #F6F4F5; text-align: left; font: 700 12.5px/1.25 Montserrat, Arial, sans-serif; color: var(--tinta, #16161A);
+  cursor: pointer; transition: background .15s, transform .15s;
+}
+#menu .m-grid button:hover { background: #FDECEC; transform: translateY(-1px); }
+#menu .m-grid button:active { transform: scale(.97); }
+#menu .m-grid i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: var(--rojo); box-shadow: 0 2px 6px rgba(142,10,15,.12); }
+.fila-opacidad { display: grid; gap: 6px; margin: 12px 12px 0; padding: 10px 12px; border-radius: 14px; background: #F6F4F5; font-size: 12px; font-weight: 700; color: var(--gris); }
+.fila-opacidad input { width: 100%; accent-color: var(--rojo); }
+#menu .m-panel {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 24px); margin: 0 12px; padding: 12px 14px; border: 0; border-radius: 16px;
+  background: linear-gradient(135deg, var(--vino), #3A0507); color: #fff; text-align: left; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(142,10,15,.35); transition: transform .15s, box-shadow .15s;
+}
+#menu .m-panel:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(142,10,15,.45); }
+#menu .m-panel i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--oro); color: var(--vino); }
+#menu .m-panel span { display: grid; flex: 1; }
+#menu .m-panel b { font: 800 14.5px Montserrat, Arial, sans-serif; }
+#menu .m-panel small { font-size: 11.5px; opacity: .8; }
+#menu .m-panel em { font-style: normal; font-size: 26px; line-height: 1; color: var(--oro); }
+#menu .m-sec {
+  display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 8px 12px 0; padding: 10px 14px; border: 0; border-radius: 12px;
+  background: none; color: var(--gris); font: 600 12.5px Montserrat, Arial, sans-serif; text-align: left; cursor: pointer;
+}
+#menu .m-sec:hover { background: #F6F4F5; color: var(--tinta, #16161A); }
+#menu .m-sec svg { width: 17px; height: 17px; }
 
 /* ── plano en el suelo ── */
 .plano-ancla { width: 0; height: 0; }

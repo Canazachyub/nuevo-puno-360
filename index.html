@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preload" href="img/plano_base.webp?v=2" as="image">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=44">
+  <link rel="stylesheet" href="css/app.css?v=45">
 </head>
 <body>
   <div id="pano"></div>
@@ -35,19 +35,23 @@
 
   <!-- menú -->
   <div id="menu" hidden>
-    <button data-accion="lista"><span>▦</span>Lista de lotes</button>
-    <button data-accion="album"><span>▣</span>Fotos del proyecto</button>
-    <button data-accion="plano"><span>◧</span>Mostrar / ocultar plano</button>
-    <button data-accion="cenital"><span>◉</span>Mirar hacia abajo</button>
-    <button data-accion="pantalla"><span>⛶</span>Pantalla completa</button>
-    <button data-accion="ayuda"><span>?</span>Cómo usar el recorrido</button>
-    <hr>
-    <button data-accion="login" class="solo-publico"><span>🔒</span>Acceso equipo</button>
-    <button data-accion="salir" class="solo-equipo"><span>⎋</span>Cerrar sesión</button>
-    <button onclick="location.href='equipo.html'" title="Inmuebles, lotes y tareas · con usuario y contraseña"><span>▤</span>Panel del equipo 🔒</button>
-    <label class="fila-opacidad">Opacidad del plano
+    <div class="m-cab"><b>Residencial Nuevo Puno</b><small>Recorrido virtual 360°</small></div>
+    <p class="m-tit">Explorar</p>
+    <div class="m-grid">
+      <button data-accion="lista"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i>Lista de lotes</button>
+      <button data-accion="album"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-10 9"/></svg></i>Fotos del proyecto</button>
+      <button data-accion="plano"><i><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></i>Mostrar / ocultar plano</button>
+      <button data-accion="cenital"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-4-4 4 4 4-4"/></svg></i>Mirar hacia abajo</button>
+      <button data-accion="pantalla"><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i>Pantalla completa</button>
+      <button data-accion="ayuda"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.8h.01"/></svg></i>Cómo usar el recorrido</button>
+    </div>
+    <label class="fila-opacidad"><span>Opacidad del plano</span>
       <input id="opacidad" type="range" min="0.2" max="1" step="0.02">
     </label>
+    <p class="m-tit">Equipo CASAPERU</p>
+    <button class="m-panel" onclick="location.href='equipo.html'"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></i><span><b>Panel del equipo</b><small>Inmuebles, lotes y tareas</small></span><em>›</em></button>
+    <button data-accion="login" class="m-sec solo-publico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ver el recorrido como equipo</button>
+    <button data-accion="salir" class="m-sec solo-equipo"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg>Cerrar sesión</button>
   </div>
 
   <!-- promo + leyenda -->
