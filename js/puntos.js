@@ -3,12 +3,14 @@
 // x / y = metros en el plano (este / norte), origen UTM 387000 E · 8246600 N (mismo sistema que datos-lotes.js).
 // Las posiciones salen de los textos del PLANO DE LOTIZACION VENTILLA (GENERAL).
 window.NP_PUNTOS = [
-  { id: 'laguna',     nombre: 'Laguna y recreación pública', icono: 'laguna',    x: -282, y: 205 },
+  { id: 'laguna',     nombre: 'Zona Recreativa · Laguna', icono: 'laguna',    x: -282, y: 205 },
   { id: 'megacentro', nombre: 'Megacentro Comercial del Sur', icono: 'comercial', x: -54,  y: 72 },
-  { id: 'deporte',    nombre: 'Área recreacional · canchas',  icono: 'deporte',   x: 231,  y: 57 },
-  { id: 'educacion',  nombre: 'Educación',                     icono: 'educacion', x: 159,  y: -69 },
-  { id: 'salud',      nombre: 'Salud',                         icono: 'salud',     x: 114,  y: -69, tallo: 78 },
-  { id: 'parque-e',   nombre: 'Recreación pública',            icono: 'parque',    x: 693,  y: 75 }
+  { id: 'deporte',    nombre: 'Parque del Niño',  icono: 'deporte',   x: 231,  y: 57 },
+  { id: 'educacion',  nombre: 'Zona Educación', icono: 'educacion', x: 159,  y: -69 },
+  { id: 'salud',      nombre: 'Zona Salud', icono: 'salud',     x: 114,  y: -69, tallo: 78 },
+  { id: 'cc1',        nombre: 'Centro Comercial 1',           icono: 'comercial', x: 482,  y: -60 },
+  { id: 'country',    nombre: 'Country Club Puno',             icono: 'deporte',   x: -127, y: -82 },
+  { id: 'parque-e',   nombre: 'Zona Recreativa', icono: 'parque',    x: 693,  y: 75 }
 ];
 
 // Portal de ingreso (imagen generada con Codex, es una propuesta: se muestra con la etiqueta "Proyección").
@@ -218,12 +220,62 @@ window.NP_GALERIAS = {
  ],
  "megacentro": [
   {
+   "img": "img/areas/megacentro/v3_ia_megacentro_aereo.webp",
+   "mini": "img/areas/megacentro/v3_ia_megacentro_aereo_m.webp",
+   "txt": "Proyección fotorrealista · vista aérea del Megacentro"
+  },
+  {
+   "img": "img/areas/megacentro/v3_ia_megacentro_plaza_oeste.webp",
+   "mini": "img/areas/megacentro/v3_ia_megacentro_plaza_oeste_m.webp",
+   "txt": "Proyección fotorrealista · plaza y pabellones"
+  },
+  {
+   "img": "img/areas/megacentro/v3_ia_megacentro_plaza.webp",
+   "mini": "img/areas/megacentro/v3_ia_megacentro_plaza_m.webp",
+   "txt": "Proyección fotorrealista · plaza central"
+  },
+  {
+   "img": "img/areas/megacentro/v3_ia_megacentro_frente_sur.webp",
+   "mini": "img/areas/megacentro/v3_ia_megacentro_frente_sur_m.webp",
+   "txt": "Proyección fotorrealista · frente a la avenida"
+  },
+  {
+   "img": "img/areas/megacentro/v3_ia_megacentro_aereo_sureste.webp",
+   "mini": "img/areas/megacentro/v3_ia_megacentro_aereo_sureste_m.webp",
+   "txt": "Proyección fotorrealista · Megacentro, colegio y posta"
+  },
+  {
+   "img": "img/areas/megacentro/v3_mod_megacentro_aereo.webp",
+   "mini": "img/areas/megacentro/v3_mod_megacentro_aereo_m.webp",
+   "txt": "Modelo 3D fiel al plano · vista aérea"
+  },
+  {
    "img": "img/areas/megacentro/plano.webp",
    "mini": "img/areas/megacentro/plano_m.webp",
    "txt": "Megacentro Comercial del Sur · 27,263.98 m² · así está en el plano aprobado"
   }
  ],
  "salud": [
+  {
+   "img": "img/areas/salud/v3_ia_salud_ingreso.webp",
+   "mini": "img/areas/salud/v3_ia_salud_ingreso_m.webp",
+   "txt": "Proyección fotorrealista · posta de salud propuesta"
+  },
+  {
+   "img": "img/areas/salud/v3_ia_salud_aereo.webp",
+   "mini": "img/areas/salud/v3_ia_salud_aereo_m.webp",
+   "txt": "Proyección fotorrealista · vista aérea"
+  },
+  {
+   "img": "img/areas/salud/v3_ia_posta.webp",
+   "mini": "img/areas/salud/v3_ia_posta_m.webp",
+   "txt": "Proyección fotorrealista · posta y colegio"
+  },
+  {
+   "img": "img/areas/salud/v3_mod_salud_aereo.webp",
+   "mini": "img/areas/salud/v3_mod_salud_aereo_m.webp",
+   "txt": "Modelo 3D fiel al plano"
+  },
   {
    "img": "img/areas/salud/plano.webp",
    "mini": "img/areas/salud/plano_m.webp",
@@ -232,9 +284,56 @@ window.NP_GALERIAS = {
  ],
  "educacion": [
   {
+   "img": "img/areas/educacion/v3_ia_colegio.webp",
+   "mini": "img/areas/educacion/v3_ia_colegio_m.webp",
+   "txt": "Proyección fotorrealista · colegio propuesto"
+  },
+  {
+   "img": "img/areas/educacion/v3_ia_educacion_ingreso.webp",
+   "mini": "img/areas/educacion/v3_ia_educacion_ingreso_m.webp",
+   "txt": "Proyección fotorrealista · pabellón y patio techado"
+  },
+  {
+   "img": "img/areas/educacion/v3_ia_educacion_aereo.webp",
+   "mini": "img/areas/educacion/v3_ia_educacion_aereo_m.webp",
+   "txt": "Proyección fotorrealista · vista aérea"
+  },
+  {
+   "img": "img/areas/educacion/v3_mod_educacion_ingreso.webp",
+   "mini": "img/areas/educacion/v3_mod_educacion_ingreso_m.webp",
+   "txt": "Modelo 3D fiel al plano"
+  },
+  {
    "img": "img/areas/educacion/plano.webp",
    "mini": "img/areas/educacion/plano_m.webp",
    "txt": "Área reservada para Educación · 1,800 m² · así está en el plano aprobado"
+  }
+ ],
+ "cc1": [
+  {
+   "img": "img/areas/cc1/v3_ia_cc1_aereo.webp",
+   "mini": "img/areas/cc1/v3_ia_cc1_aereo_m.webp",
+   "txt": "Proyección fotorrealista · Centro Comercial 1, vista aérea"
+  },
+  {
+   "img": "img/areas/cc1/v3_ia_cc1_avenida.webp",
+   "mini": "img/areas/cc1/v3_ia_cc1_avenida_m.webp",
+   "txt": "Proyección fotorrealista · frente a la Av. Bellavista"
+  },
+  {
+   "img": "img/areas/cc1/v3_ia_cc1_norte.webp",
+   "mini": "img/areas/cc1/v3_ia_cc1_norte_m.webp",
+   "txt": "Proyección fotorrealista · pabellones desde el norte"
+  },
+  {
+   "img": "img/areas/cc1/v3_mod_cc1_aereo.webp",
+   "mini": "img/areas/cc1/v3_mod_cc1_aereo_m.webp",
+   "txt": "Modelo 3D fiel al plano"
+  },
+  {
+   "img": "img/areas/cc1/plano.webp",
+   "mini": "img/areas/cc1/plano_m.webp",
+   "txt": "Centro Comercial 1 · así está en el plano aprobado"
   }
  ]
 };

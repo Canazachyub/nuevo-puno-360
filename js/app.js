@@ -248,7 +248,7 @@
     var textos = [];
     var svg = el('svg', { width: VB.w * K, height: VB.h * K, viewBox: VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h, 'text-rendering': 'geometricPrecision' });
     var g0 = el('g', { class: 'capa-plano' }, svg);
-    el('image', { href: 'img/plano_base.webp?v=4', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
+    el('image', { href: 'img/plano_base.webp?v=5', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
     var gl = el('g', { class: 'capa-lotes' }, g0), gt = el('g', { class: 'capa-textos' }, g0);
     LOTES.forEach(function (L) {
       el('polygon', { points: puntos(L.p), class: 'lote st-' + estadoDe(L.id), 'data-id': L.id }, gl);
