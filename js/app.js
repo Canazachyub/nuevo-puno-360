@@ -6,9 +6,13 @@
   var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, GAL = window.NP_GALERIAS || {};
   // capa de edición (js/edicion.js, la escriben el editor y el MCP plano-360): elementos nuevos y cosas ocultas
   var ED = window.NP_EDICION || { elementos: [], ocultos: [] }, OCULTO = {};
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), QS = new URLSearchParams(location.search);
+  if (LOCAL && QS.has('borrador')) {        // vista previa en vivo del editor: usa lo que se está editando, sin guardar
+    try { var bz = JSON.parse(localStorage.getItem('np_borrador_edicion') || 'null'); if (bz) ED = bz; } catch (e) {}
+  }
   (ED.ocultos || []).forEach(function (k) { OCULTO[k] = 1; });
   var PUNTOS = (window.NP_PUNTOS || []).filter(function (p) { return !OCULTO['poi:' + p.id]; })
-    .concat((ED.elementos || []).filter(function (e) { return e.tipo === 'marcador'; })
+    .concat((ED.elementos || []).filter(function (e) { return e.tipo === 'marcador' && e.visible !== false; })
       .map(function (e) { return { id: e.id, nombre: e.texto, icono: e.icono || 'ubicacion', x: e.x, y: e.y }; }));
   var PORTAL = OCULTO.portal ? null : window.NP_PORTAL;
   // px CSS por metro del plano. En PC 6; en celulares (pantallas densas, dpr 2–4) el plano 3D medía
@@ -373,17 +377,21 @@
       } });
     });
     // imágenes «paradas» de la capa de edición: de pie sobre el suelo, mirando a la cámara (como el portal)
-    (ED.elementos || []).forEach(function (E) {
-      if (E.tipo !== 'imagen' || E.modo !== 'parado') return;
+    function dePie(E, X, Y) {
       var KI = 24, wi = E.ancho * KI, hi = E.alto * KI, ci = document.createElement('div'); ci.className = 'portal-ancla';
       ci.innerHTML = '<div class="portal img-edicion" style="width:' + wi + 'px;height:' + hi + 'px;left:' + (-wi / 2) + 'px;top:' + (-hi / 2) + 'px;opacity:' + (E.opacidad == null ? 1 : E.opacidad) + '">' +
         '<img src="' + E.src + '" alt=""></div>';
       var hi2 = o.escena.hotspotContainer().createHotspot(ci, { yaw: 0, pitch: 0 }, { perspective: { radius: 100 } });
       o.extras.push({ ubicar: function () {
-        var m = mirarA(o, E.x, E.y, E.alto / 2);
+        var m = mirarA(o, X, Y, E.alto / 2);
         hi2.setPosition({ yaw: m.yaw, pitch: m.pitch });
         hi2.setPerspective({ radius: m.d3 * KI });
       } });
+    }
+    (ED.elementos || []).forEach(function (E) {
+      if (E.visible === false || E.modo !== 'parado') return;
+      if (E.tipo === 'imagen') dePie(E, E.x, E.y);
+      else if (E.tipo === 'hilera' && window.NP_POS_HILERA) window.NP_POS_HILERA(E).slice(0, 80).forEach(function (q) { dePie(E, q[0], q[1]); });
     });
     if (PORTAL) {
       var KP = 24, w = PORTAL.ancho * KP, hgt = PORTAL.alto * KP;
@@ -879,5 +887,11 @@
     document.body.classList.add('sin-api');
   }
 
-  window.NP = { escenas: escenas, mirarA: mirarA, abrirLote: abrirLote, ubicarPlano: ubicarPlano, LOTES: LOTES };
+  window.NP = { escenas: escenas, mirarA: mirarA, abrirLote: abrirLote, ubicarPlano: ubicarPlano, LOTES: LOTES,
+    // usado por el editor local (vista previa en vivo): leer y fijar la cámara, mirar un punto del plano
+    camara: function () { var v = actual.vista; return { escena: actual.id, yaw: v.yaw(), pitch: v.pitch(), fov: v.fov() }; },
+    ponerCamara: function (c) { if (!c || !escenas[c.escena]) return; pausar(); cambiarEscena(c.escena); escenas[c.escena].vista.setParameters({ yaw: c.yaw, pitch: c.pitch, fov: c.fov }); },
+    mirar: function (x, y) { pausar(); var m = mirarA(actual, x, y); m.fov = 60 * Math.PI / 180; actual.escena.lookTo(m, { transitionDuration: 700 }); } };
+  if (LOCAL && QS.has('cam')) { try { window.NP.ponerCamara(JSON.parse(QS.get('cam'))); } catch (e) {} }
+  if (LOCAL && QS.has('borrador')) { var bv = document.getElementById('bienvenida'); if (bv) bv.hidden = true; }
 })();

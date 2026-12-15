@@ -29,12 +29,30 @@
     return grupo;
   }
 
+  // posiciones a lo largo de un trazo cada «espaciado» metros (hileras de árboles, postes…)
+  function posHilera(e) {
+    var p = e.puntos || [], esp = Math.max(1, +e.espaciado || 10), out = [], falta = 0;
+    for (var i = 0; i + 1 < p.length && out.length < 300; i++) {
+      var a = p[i], b = p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = falta;
+      while (d <= L + 1e-6 && out.length < 300) { var t = L ? d / L : 0; out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); d += esp; }
+      falta = d - L;
+    }
+    return out;
+  }
+  window.NP_POS_HILERA = posHilera;
+  function imagenEn(e, x, y, g, opc) {
+    var W = +e.ancho, H = +e.alto, n = el('g', { transform: 'rotate(' + (-(+e.rot || 0)) + ' ' + x + ' ' + (-y) + ')' }, g);
+    el('image', { href: (opc.prefijo || '') + e.src, x: x - W / 2, y: -y - H / 2, width: W, height: H, preserveAspectRatio: 'none', opacity: e.opacidad == null ? 1 : e.opacidad }, n);
+    if (e.modo === 'parado') el('rect', { x: x - W / 2, y: -y - H / 2, width: W, height: H, fill: 'none', stroke: '#FFD21F', 'stroke-width': 0.5, 'stroke-dasharray': '2 1.5' }, n);
+    return n;
+  }
+
   window.NP_DIBUJAR_EDICION = function (svg, ED, opc) {
     opc = opc || {};
     var g = el('g', { class: 'capa-edicion' }, svg), defs = el('defs', {}, g);
     // primero las pistas (van debajo), luego áreas e imágenes de suelo, líneas y textos encima
-    var orden = { pista: 0, area: 1, imagen: 2, linea: 3, texto: 4, marcador: 5 };
-    (ED.elementos || []).slice().sort(function (a, b) { return orden[a.tipo] - orden[b.tipo]; }).forEach(function (e) {
+    var orden = { pista: 0, area: 1, imagen: 2, hilera: 2, linea: 3, texto: 4, marcador: 5 };
+    (ED.elementos || []).filter(function (e) { return e.visible !== false || opc.editor; }).slice().sort(function (a, b) { return orden[a.tipo] - orden[b.tipo]; }).forEach(function (e) {
       var c = e.color || '#E3141C', n = null;
       if (e.tipo === 'pista') n = pista(e, g, defs);
       else if (e.tipo === 'linea') {
@@ -50,11 +68,13 @@
           transform: 'rotate(' + (-(+e.rot || 0)) + ' ' + e.x + ' ' + (-e.y) + ')' }, g);
         n.textContent = e.texto;
       } else if (e.tipo === 'imagen' && (e.modo !== 'parado' || opc.editor)) {
-        var W = +e.ancho, H = +e.alto, src = (opc.prefijo || '') + e.src;
-        n = el('g', { transform: 'rotate(' + (-(+e.rot || 0)) + ' ' + e.x + ' ' + (-e.y) + ')' }, g);
-        el('image', { href: src, x: e.x - W / 2, y: -e.y - H / 2, width: W, height: H, preserveAspectRatio: 'none', opacity: e.opacidad == null ? 1 : e.opacidad }, n);
-        if (e.modo === 'parado') el('rect', { x: e.x - W / 2, y: -e.y - H / 2, width: W, height: H, fill: 'none', stroke: '#FFD21F', 'stroke-width': 0.5, 'stroke-dasharray': '2 1.5' }, n);
+        n = imagenEn(e, e.x, e.y, g, opc);
+      } else if (e.tipo === 'hilera' && (e.modo !== 'parado' || opc.editor)) {
+        n = el('g', {}, g);
+        if (opc.editor) el('polyline', { points: pts(e.puntos), fill: 'none', stroke: '#FFD21F', 'stroke-width': 0.4, 'stroke-dasharray': '2 2' }, n);
+        posHilera(e).forEach(function (q) { imagenEn(e, q[0], q[1], n, opc); });
       }
+      if (n && opc.editor && e.visible === false) n.setAttribute('opacity', 0.25);
       if (n && opc.editor) n.setAttribute('data-id', e.id);
       if (n && opc.editor) n.setAttribute('class', 'ed' + (opc.sel === e ? ' sel' : ''));
     });
