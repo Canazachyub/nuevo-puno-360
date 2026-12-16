@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════
 window.NP_CONFIG = {
   proyecto: 'Residencial Nuevo Puno',
-  empresa: 'CONSORCIO CASAPERU',
+  empresa: 'CONSTRUCTORA CASAPERU',
 
   // URL de la App web de Apps Script (ver appscript/INSTALAR-APPSCRIPT.md).
   // Con la URL puesta, estados, precios, fotos y el WhatsApp salen de la hoja de Google en vivo.
