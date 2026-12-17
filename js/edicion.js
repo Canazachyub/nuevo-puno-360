@@ -2,7 +2,7 @@
 // No editar a mano: usar el editor o el MCP. Coordenadas en metros del plano (x este, y norte).
 window.NP_EDICION = {
  "version": 1,
- "actualizado": "2026-12-15T06:43:41",
+ "actualizado": "2026-12-16T18:47:53",
  "elementos": [
   {
    "id": "texto-1",
@@ -453,8 +453,22 @@ window.NP_EDICION = {
    "tam": 2.8,
    "color": "#FFFFFF",
    "rot": 0
+  },
+  {
+   "id": "imagen-1",
+   "tipo": "imagen",
+   "x": 609.23,
+   "y": 1936.44,
+   "ancho": 330.24,
+   "alto": 174.39,
+   "rot": -2.2,
+   "modo": "suelo",
+   "src": "img/edicion/ventilla_henry_plano_v2.webp",
+   "opacidad": 1,
+   "nombre": "Lotización Ventilla (PDF)",
+   "aparte": true
   }
  ],
  "ocultos": [],
- "ultimo_cambio": "MCP: ajuste Av. Jorge junto a Las Torres"
+ "ultimo_cambio": "plano Ventilla escalado x1.16 para calzar con las calles reales"
 };

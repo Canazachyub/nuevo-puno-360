@@ -54,7 +54,13 @@ window.NP_CONFIG = {
   escenas: {
     oeste:  { rumbo: 93.7, escala: 0.975, dx: -4, dy: 0, giro: 0 },
     centro: { rumbo: 93.9, escala: 0.975, dx: -2.5, dy: 6, giro: 0 },
-    este:   { rumbo: -91.7, escala: 0.975, dx: 1, dy: 1, giro: 0 }
+    este:   { rumbo: -91.7, escala: 0.975, dx: 1, dy: 1, giro: 0 },
+    // tomas del 15/12/2026 (rumbo calculado con el sol y calce con las calles)
+    sur200:  { rumbo: 175.7, escala: 0.975, dx: 1.8, dy: 2.2, giro: 0 },
+    alto500: { rumbo: 13.1, escala: 0.97, dx: -1.1, dy: 1.9, giro: 0 },
+    // lotización Ventilla (plano PDF como imagen-1 de js/edicion.js)
+    henry_a: { rumbo: 95.7, escala: 1, dx: -0.2, dy: -0.2, giro: 0 },
+    henry_b: { rumbo: 82, escala: 1, dx: 9, dy: -20.2, giro: 0 }
   },
   escenaInicial: 'centro',
 

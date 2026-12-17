@@ -4,6 +4,11 @@
 (function () {
   'use strict';
   var CFG = window.NP_CONFIG, PLANO = window.NP_PLANO, GAL = window.NP_GALERIAS || {};
+  // otras lotizaciones (p. ej. Ventilla, js/datos-ventilla.js): sus manzanas se suman al índice, pero se dibujan en
+  // un SVG propio y chico junto a su terreno (no agrandan el lienzo del plano principal)
+  (window.NP_PLANOS_EXTRA || []).forEach(function (X) {
+    Object.keys(X.manzanas).forEach(function (mz) { PLANO.manzanas[mz] = Object.assign({ proy: X.proyecto }, X.manzanas[mz]); });
+  });
   // capa de edición (js/edicion.js, la escriben el editor y el MCP plano-360): elementos nuevos y cosas ocultas
   var ED = window.NP_EDICION || { elementos: [], ocultos: [] }, OCULTO = {};
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), QS = new URLSearchParams(location.search);
@@ -19,7 +24,7 @@
     PORTAL_ED ? { x: +PORTAL_ED.x, y: +PORTAL_ED.y, ancho: +PORTAL_ED.ancho, alto: +PORTAL_ED.alto } : {});
   // líneas largas fuera del plano (prolongación de calles): van en SVG propios y chicos, así no agrandan el
   // lienzo del plano (que bajaría su nitidez en celulares)
-  function aparte(e) { return e.tipo === 'pista' && e.estilo === 'lineas' && e.visible !== false && e.puntos && e.puntos.length > 1; }
+  function aparte(e) { return e.visible !== false && ((e.tipo === 'pista' && e.estilo === 'lineas' && e.puntos && e.puntos.length > 1) || (e.tipo === 'imagen' && e.aparte)); }   // piezas sueltas: no agrandan el lienzo del plano
   // px CSS por metro del plano. En PC 6; en celulares (pantallas densas, dpr 2–4) el plano 3D medía
   // 7145 px × dpr y superaba la textura máxima de la GPU del móvil: se cortaba, parpadeaba o no cargaba.
   // Se limita a ~7 px de pantalla reales por metro (lo mismo que se ve en «modo escritorio»).
@@ -39,7 +44,7 @@
   var EQ = { token: sessionStorage.getItem('np_token') || '', usuario: null, lotes: {}, fotos: {} };
   var local = CFG.asesores[ASESOR_SLUG];
   if (local) R.asesor = { nombre: local.nombre, numero: local.numero };
-  function estadoDe(id) { return ESTADOS[R.estados[id]] ? R.estados[id] : 'disponible'; }
+  function estadoDe(id) { return ESTADOS[R.estados[id]] ? R.estados[id] : (POR_ID[id] && POR_ID[id].pdf) || 'disponible'; }   // lotización extra: estado del PDF hasta que la hoja diga otro
   function fotosDe(cod) { return (EQ.usuario ? EQ.fotos : R.fotos)[cod] || []; }
 
   // ── índice de lotes ──
@@ -50,7 +55,7 @@
       if (OCULTO['lote:' + mz + '-' + n]) return;
       var L = lotes[n], cx = 0, cy = 0;
       L.p.forEach(function (q) { cx += q[0]; cy += q[1]; });
-      var o = { id: mz + '-' + n, mz: mz, n: n, p: L.p, a: L.a, l: L.l, cx: cx / L.p.length, cy: cy / L.p.length };
+      var o = { id: mz + '-' + n, mz: mz, n: n, p: L.p, a: L.a, l: L.l, cx: cx / L.p.length, cy: cy / L.p.length, proy: PLANO.manzanas[mz].proy || '', precio: L.precio, pdf: L.pdf === 'vendido' ? 'vendido' : '' };
       var mejor = 0; for (var i = 1; i < L.l.length; i++) if (L.l[i] > L.l[mejor]) mejor = i;
       var a = L.p[mejor], b = L.p[(mejor + 1) % L.p.length];
       o.ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;   // el número va a lo largo del lote
@@ -155,7 +160,8 @@
     var proy = crearProyeccion(); proy.forEach(function (pz) { ancla.appendChild(pz.svg); });   // debajo del plano
     ancla.appendChild(o.svg);
     var ed = crearPiezas(); ed.forEach(function (pz) { ancla.appendChild(pz.svg); });
-    o.piezas = proy.concat(ed);
+    var ex = crearPlanosExtra(); ex.forEach(function (pz) { ancla.appendChild(pz.svg); });   // encima de su plano PDF
+    o.piezas = proy.concat(ed, ex); o.raiz = ancla;
     o.hotspot = esc.hotspotContainer().createHotspot(ancla, { yaw: 0, pitch: Math.PI / 2 }, { perspective: { radius: 100 } });
     escenas[e.id] = o;
     crearExtras(o);
@@ -251,6 +257,7 @@
     el('image', { href: 'img/plano_base.webp?v=5', x: B.x, y: B.y, width: B.w, height: B.h, preserveAspectRatio: 'none' }, g0);
     var gl = el('g', { class: 'capa-lotes' }, g0), gt = el('g', { class: 'capa-textos' }, g0);
     LOTES.forEach(function (L) {
+      if (L.proy) return;
       el('polygon', { points: puntos(L.p), class: 'lote st-' + estadoDe(L.id), 'data-id': L.id }, gl);
       var ang = -L.ang; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
       var fs = Math.max(2.6, Math.min(4, L.ancho * 0.44));
@@ -259,7 +266,7 @@
       t.textContent = L.n; textos.push({ t: t, x: L.cx, y: -L.cy, ang: ang, lote: true });
     });
     Object.keys(PLANO.manzanas).forEach(function (mz) {
-      if (OCULTO['mz:' + mz]) return;
+      if (OCULTO['mz:' + mz] || PLANO.manzanas[mz].proy) return;
       var c = PLANO.manzanas[mz].c, g = el('g', { class: 'mz', 'data-mz': mz }, gt);
       el('circle', { cx: c[0], cy: -c[1], r: 5.8 }, g);
       var t = el('text', { x: c[0], y: -c[1] + 0.2 }, g); t.textContent = mz;
@@ -269,6 +276,19 @@
     dibujarEdicion(svg);
     svg._textos = textos;
     return svg;
+  }
+
+  function crearPlanosExtra() {
+    return (window.NP_PLANOS_EXTRA || []).map(function (X) {
+      var ls = LOTES.filter(function (L) { return L.proy === X.proyecto; }), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      ls.forEach(function (L) { L.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, -q[1]); y1 = Math.max(y1, -q[1]); }); });
+      x0 -= 2; y0 -= 2; x1 += 2; y1 += 2;
+      var s = el('svg', { width: (x1 - x0) * K, height: (y1 - y0) * K, viewBox: x0 + ' ' + y0 + ' ' + (x1 - x0) + ' ' + (y1 - y0), class: 'plano-extra' });
+      var g = el('g', { class: 'capa-plano' }, s), gl = el('g', { class: 'capa-lotes' }, g);
+      ls.forEach(function (L) { el('polygon', { points: puntos(L.p), class: 'lote st-' + estadoDe(L.id), 'data-id': L.id }, gl); });
+      g.setAttribute('opacity', CFG.opacidadPlano);
+      return { svg: s, x: x0, y: y0 };
+    });
   }
 
   // elementos agregados con el editor / MCP: líneas, áreas y textos pintados sobre el suelo
@@ -489,14 +509,14 @@
   // ── pintar estados ──
   function marcar(id) {
     Object.keys(escenas).forEach(function (k) {
-      var s = escenas[k].svg;
+      var s = escenas[k].raiz;
       [].forEach.call(s.querySelectorAll('.lote.sel'), function (p) { p.classList.remove('sel'); });
       if (id) { var p = s.querySelector('[data-id="' + id + '"]'); if (p) { p.classList.add('sel'); p.parentNode.appendChild(p); } }
     });
   }
   function repintarTodo() {
     Object.keys(escenas).forEach(function (k) {
-      [].forEach.call(escenas[k].svg.querySelectorAll('.lote'), function (p) {
+      [].forEach.call(escenas[k].raiz.querySelectorAll('.lote'), function (p) {
         var id = p.getAttribute('data-id');
         p.setAttribute('class', 'lote st-' + estadoDe(id) + (p.classList.contains('sel') ? ' sel' : ''));
       });
@@ -589,7 +609,7 @@
     var L = POR_ID[id]; if (!L) return;
     pausar(); marcar(id);
     if (volar) { var o = escenaPara(L), m = mirarA(o, L.cx, L.cy); m.fov = 62 * Math.PI / 180; cambiarEscena(o.id, m); }
-    var st = estadoDe(id), precio = R.precios[id], inicial = R.iniciales[id], libre = st === 'disponible';
+    var st = estadoDe(id), precio = R.precios[id] || (POR_ID[id] && POR_ID[id].precio ? 'S/ ' + POR_ID[id].precio.toLocaleString('es-PE') : ''), inicial = R.iniciales[id], libre = st === 'disponible';
     var html = '<div class="chips"><span class="chip st-' + st + '">' + ESTADOS[st] + '</span>' +
       '<span class="area-grande">' + L.a.toFixed(1) + ' <small>m²</small></span></div>' + croquis(L) +
       (libre && (inicial || R.promo) ? '<div class="pill-precio"><small>' + (inicial ? 'Inicial' : 'Promoción') + '</small><b>' +
@@ -833,7 +853,7 @@
   var menu = document.getElementById('menu'), btnMenu = document.getElementById('btn-menu');
   btnMenu.onclick = function () { menu.hidden = !menu.hidden; btnMenu.setAttribute('aria-expanded', !menu.hidden); };
   var opac = document.getElementById('opacidad'); opac.value = CFG.opacidadPlano;
-  opac.oninput = function () { Object.keys(escenas).forEach(function (k) { escenas[k].svg.querySelector('.capa-plano').setAttribute('opacity', opac.value); }); };
+  opac.oninput = function () { Object.keys(escenas).forEach(function (k) { [].forEach.call(escenas[k].raiz.querySelectorAll('.capa-plano'), function (g) { g.setAttribute('opacity', opac.value); }); }); };
   menu.onclick = function (e) {
     var b = e.target.closest('[data-accion]'); if (!b) return;
     var a = b.dataset.accion; menu.hidden = true;
